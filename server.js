@@ -3,11 +3,14 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { validateFen } from 'chess.js';
 import { Engine } from './src/engine.js';
-import { explain, testConnection, researchWeakness, pageSays } from './src/coach.js';
+import { explain, explainRequest, testConnection, researchWeakness, pageSays } from './src/coach.js';
 import { analyse, examplesOf } from './src/plan.js';
 import { estimate, history, gameAccuracy, PRIOR } from './src/rating.js';
 import { ENGINE_SETTINGS, withDefaults, mergeEngineSettings, updateProfile } from './src/settings.js';
 import { randomUUID } from 'node:crypto';
+import { habitsOf } from './src/habits.js';
+import { pvToSan } from './src/moves.js';
+import { formatScore } from './src/judge.js';
 
 const ROOT = import.meta.dirname;
 const PORT = Number(process.env.PORT) || 3000;
@@ -157,7 +160,6 @@ const routes = {
   'POST /api/engine-log': ({ after = 0 }) => engineLog.filter(e => e.id > after),
   'GET /api/engine': async () => ({ settings: await engineSettings(), limits: ENGINE_SETTINGS }),
   'POST /api/engine': update => updateJson(PROFILE, {}, profile => (profile.engine = mergeEngineSettings(profile.engine, update))),
-  'POST /api/explain': m => explain(m),
   'GET /api/claude': () => (claudeCheck ??= testConnection()),
   // Saves a `claude setup-token` token to .env (read by `npm start`) and uses it right away.
   'POST /api/claude/token': async ({ token }) => {
@@ -218,17 +220,41 @@ async function serveStatic(url, res) {
   }
 }
 
+// Streams the coach's explanation as JSON lines: what was sent, then reply text as it arrives, then done or error.
+async function streamExplain(mistake, res) {
+  res.writeHead(200, { 'Content-Type': 'application/x-ndjson' });
+  const send = obj => res.write(JSON.stringify(obj) + '\n');
+  try {
+    const fen = checkFen(mistake.fen);
+    const { analysisDepth, Threads, Hash } = await engineSettings();
+    const { lines } = await analyst.search(fen, `go depth ${analysisDepth}`, { MultiPV: 3, Threads, Hash });
+    const { rating, low, high } = estimate(await readJson(GAMES, []));
+    const request = explainRequest(mistake, {
+      lines: lines.map(l => ({ eval: formatScore(l.score), san: pvToSan(fen, l.pv) })),
+      habits: habitsOf(mistake),
+      rating: `${rating} (90% range ${low}-${high})`,
+    });
+    send({ sent: request });
+    send({ done: await explain(request, text => send({ text })) });
+  } catch (e) { send({ error: e.message }); }
+  res.end();
+}
+
+const streams = { 'POST /api/explain': streamExplain }; // routes that write their own response
+
 http.createServer(async (req, res) => {
   // Blocks DNS-rebinding pages, which would otherwise count as same-origin.
   if (![`localhost:${PORT}`, `127.0.0.1:${PORT}`].includes(req.headers.host)) return res.writeHead(403).end();
   const url = req.url.split('?')[0];
-  const route = routes[`${req.method} ${url}`];
+  const key = `${req.method} ${url}`;
+  const route = routes[key] ?? streams[key];
   if (!route) return serveStatic(url, res);
   // Only accept JSON so other websites can't drive the engine or Claude via simple cross-site POSTs.
   if (req.method === 'POST' && req.headers['content-type'] !== 'application/json') return res.writeHead(415).end();
   try {
     let body = '';
     for await (const chunk of req) body += chunk;
+    if (streams[key]) return streams[key](JSON.parse(body), res);
     const result = await route(body ? JSON.parse(body) : {});
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(result));
   } catch (e) {

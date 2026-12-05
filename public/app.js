@@ -4,6 +4,7 @@ import { OPENINGS, nameOpening } from '/src/openings.js';
 import { judgeMove, formatScore, winPercent } from '/src/judge.js';
 import { schedule, dueCards, themeSummary, INTERVAL_DAYS } from '/src/review.js';
 import { habitsOf, habitSummary, checklist } from '/src/habits.js';
+import { pvToSan, playLine, sanList, parseTagged } from '/src/moves.js';
 
 const $ = id => document.getElementById(id);
 
@@ -19,15 +20,6 @@ const uciToMove = uci => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotio
 const GLYPH = { inaccuracy: '?!', mistake: '?', blunder: '??' };
 const article = verdict => (verdict === 'inaccuracy' ? 'an' : 'a');
 
-// Engine lines come in UCI ("e2e4"); show them as SAN ("e4").
-function pvToSan(fen, pv, plies = 8) {
-  const c = new Chess(fen);
-  const out = [];
-  for (const uci of pv.slice(0, plies)) {
-    try { out.push(c.move(uciToMove(uci)).san); } catch { break; }
-  }
-  return out.join(' ');
-}
 
 let chess = new Chess();
 let color = 'w';
@@ -59,6 +51,51 @@ const ground = Chessground($('board'), {
   drawable: { enabled: true }, // right-click drag draws an arrow, right-click a square circles it, left-click clears
   events: { select: key => showQuality(key) },
 });
+
+// A small board that plays a line through when you hover over it: coach lines, engine lines and the scoresheet.
+const previewBox = Object.assign(document.createElement('div'), { className: 'preview', hidden: true });
+document.body.append(previewBox);
+const previewBoard = Chessground(previewBox, { viewOnly: true, coordinates: false, animation: { duration: 250 } });
+let previewTimer = null;
+
+function hidePreview() {
+  clearInterval(previewTimer);
+  previewBox.hidden = true;
+}
+
+function showPreview(el, fen, steps) {
+  clearInterval(previewTimer);
+  const r = el.getBoundingClientRect();
+  const size = previewBox.offsetWidth || 242; // 0 while hidden
+  previewBox.style.left = `${Math.max(8, Math.min(r.left, document.documentElement.clientWidth - size - 8))}px`;
+  previewBox.style.top = `${r.bottom + size + 12 < innerHeight ? r.bottom + 6 : r.top - size - 6}px`;
+  previewBox.hidden = false;
+  previewBoard.set({ fen, lastMove: undefined, orientation: color === 'b' ? 'black' : 'white' });
+  previewBoard.redrawAll(); // it was hidden, so chessground has to measure it again
+  let i = 0;
+  previewTimer = setInterval(() => {
+    if (i === steps.length) return clearInterval(previewTimer); // stays on the final position
+    const { fen: next, lastMove } = steps[i++];
+    previewBoard.set({ fen: next, lastMove });
+  }, 700);
+}
+
+// Hovering el previews the line; steps come from playLine, so they are known to be legal.
+function previewOnHover(el, fen, steps) {
+  el.addEventListener('mouseenter', () => showPreview(el, fen, steps));
+  el.addEventListener('mouseleave', hidePreview);
+}
+
+// A line of moves as a hoverable chip, or plain text if it isn't legal from fen.
+function lineChip(fen, line) {
+  const steps = playLine(fen, sanList(line));
+  if (!steps) return document.createTextNode(line);
+  const chip = Object.assign(document.createElement('span'), { className: 'line-chip', textContent: line, tabIndex: 0 });
+  previewOnHover(chip, fen, steps);
+  chip.addEventListener('focus', () => showPreview(chip, fen, steps));
+  chip.addEventListener('blur', hidePreview);
+  return chip;
+}
 
 // Colours the squares the picked-up piece can go to: green good, amber dubious, red losing.
 async function showQuality(from) {
@@ -135,7 +172,7 @@ async function showLines() {
   $('lines').replaceChildren(...lines.map(l => {
     const li = document.createElement('li');
     const score = Object.assign(document.createElement('b'), { textContent: formatScore(l.score) });
-    li.append(score, ` ${pvToSan(fen, l.pv, 12)}`);
+    li.append(score, ' ', lineChip(fen, pvToSan(fen, l.pv, 12)));
     return li;
   }));
 }
@@ -250,6 +287,7 @@ function takeBack() {
 // The scoresheet: every move of the game, numbered like a paper scoresheet, with ?!/?/?? marks.
 function renderSheet() {
   const history = chess.history();
+  const verbose = chess.history({ verbose: true });
   const startFen = chess.history({ verbose: true })[0]?.before ?? chess.fen();
   const [, side, , , , num] = startFen.split(' ');
   const cells = side === 'b' ? [null, ...history] : history; // a review position can start with Black to move
@@ -261,7 +299,12 @@ function renderSheet() {
     n.className = 'num';
     n.textContent = `${Number(num) + i / 2}.`;
     li.append(n);
-    for (const j of [i, i + 1]) li.append(sheetCell(cells[j], j + offset));
+    for (const j of [i, i + 1]) {
+      const cell = sheetCell(cells[j], j + offset);
+      const mv = verbose[j + offset];
+      if (mv) previewOnHover(cell, mv.before, [{ fen: mv.after, lastMove: [mv.from, mv.to] }]);
+      li.append(cell);
+    }
     rows.push(li);
   }
   $('sheet').replaceChildren(...rows);
@@ -381,14 +424,52 @@ async function explainMistake(m, guess) {
     { orig: m.playedUci.slice(0, 2), dest: m.playedUci.slice(2, 4), brush: 'red' },
     { orig: m.bestUci.slice(0, 2), dest: m.bestUci.slice(2, 4), brush: 'green' },
   ]);
-  const engine = `Best was ${m.best} (green arrow). Engine line: ${m.bestLine}`;
-  $('coach').textContent = `${engine}\n\nAsking Claude…`;
+  const starts = { before: m.fen, after: playLine(m.fen, [m.played])?.[0].fen };
+  const engine = [`Best was ${m.best} (green arrow). Engine line: `, lineChip(m.fen, m.bestLine)];
+  const sent = document.createElement('details');
+  sent.className = 'claude-sent';
+  const summary = document.createElement('summary');
+  const request = document.createElement('pre');
+  const reply = document.createElement('div');
+  sent.append(summary, request);
+  $('coach').replaceChildren(...engine, '\n\n', sent, reply);
+  const start = performance.now();
+  const status = word => (summary.textContent = `Claude ${word} · ${((performance.now() - start) / 1000).toFixed(1)}s`);
+  let word = 'is thinking…';
+  const timer = setInterval(() => status(word), 100);
+  status(word);
   try {
-    const { text, theme } = await api('/api/explain', { ...m, guess });
-    $('coach').textContent = `${engine}\n${theme ? `Theme: ${theme}\n` : ''}\n${text}`;
+    const res = await fetch('/api/explain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...m, guess }) });
+    if (!res.ok) throw new Error(`server answered ${res.status}`);
+    const lines = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let pending = '', raw = '', done = null;
+    // Move lines appear as hoverable chips once their closing tag has arrived; illegal ones stay plain text.
+    const showReply = text => reply.replaceChildren(...parseTagged(text, starts).map(p => {
+      if (p.invalid) console.warn(`Claude wrote a line that isn't legal here: ${p.text}`);
+      return p.steps ? lineChip(p.fen, p.text) : p.text;
+    }));
+    for (let chunk; !(chunk = await lines.read()).done;) {
+      const parts = (pending + chunk.value).split('\n');
+      pending = parts.pop();
+      for (const msg of parts.map(l => JSON.parse(l))) {
+        if (msg.sent) request.textContent = `Model: ${msg.sent.model}\n\nSystem prompt:\n${msg.sent.system}\n\nMessage:\n${msg.sent.prompt}`;
+        if (msg.text) { word = 'is writing…'; raw += msg.text; showReply(raw); }
+        if (msg.error) throw new Error(msg.error);
+        if (msg.done) done = msg.done;
+      }
+    }
+    if (!done) throw new Error('the reply ended early');
+    word = 'answered';
+    const { text, theme } = done;
+    showReply(`${theme ? `Theme: ${theme}\n\n` : ''}${text}`);
     if (theme && m.id) { await api('/api/mistakes/update', { id: m.id, theme }); loadMistakes(); }
   } catch (e) {
-    $('coach').textContent = `${engine}\n\nClaude couldn't answer: ${e.message}`;
+    word = 'failed';
+    reply.className = 'error';
+    reply.textContent = `Claude couldn't answer: ${e.message}`;
+  } finally {
+    clearInterval(timer);
+    status(word);
   }
 }
 

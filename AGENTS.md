@@ -7,8 +7,8 @@ Notes for coding agents working on road2gm. Read README.md first for what the ap
 - `server.js`: plain `node:http` server on 127.0.0.1. JSON API routes (`routes` object, keyed `"METHOD /path"`) plus static files. No framework, no bundler.
 - `src/engine.js`: one Stockfish process over UCI. Searches are queued; options are only re-sent when they change (re-sending `Hash` clears it). Scores are always from White's view.
 - `src/judge.js`: win% curve and mistake thresholds (lichess). `src/review.js`: Leitner spaced repetition.
-- `src/plan.js`: mistake classifier (from engine lines) and the daily plan. `src/habits.js`: habit tags and the board-only pre-move checklist (shared with the browser). `src/rating.js`: rating estimate and accuracy. `src/settings.js`: validation for profile and engine settings.
-- `src/coach.js`: calls the Claude Code CLI (`claude -p`, tools off except WebSearch/WebFetch for research). `src/openings.js`: opening book.
+- `src/plan.js`: mistake classifier (from engine lines) and the daily plan. `src/habits.js`: habit tags and the board-only pre-move checklist (shared with the browser). `src/rating.js`: rating estimate and accuracy. `src/moves.js`: UCI to SAN and the `<moves from="before|after">` tags in Claude's replies (shared with the browser). `src/settings.js`: validation for profile and engine settings.
+- `src/coach.js`: calls the Claude Code CLI (`claude -p`, tools off except WebSearch/WebFetch for research). Explanations stream (`--output-format stream-json`); `POST /api/explain` answers with JSON lines: `sent`, then `text` pieces, then `done` or `error`. `src/openings.js`: opening book.
 - `src/courses/*.json`: course content, format in `src/courses/SCHEMA.md`. `scripts/verify-course.js` checks them with Stockfish.
 - `public/`: `index.html`, `app.js` (all client logic, ES module), `style.css`. chessground and chess.js are served from `node_modules` via an import map.
 - `data/`: the user's real data (git-ignored). Never wipe it.

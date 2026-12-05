@@ -4,22 +4,35 @@ import os from 'node:os';
 export const THEMES = ['Hanging piece', 'Missed tactic', 'Missed opponent threat', 'King safety', 'Opening principles',
   'Pawn structure', 'Piece activity', 'Calculation error', 'Endgame technique'];
 
-const SYSTEM = `You are a friendly, concrete chess coach. Your student is rated about 1450 rapid and is working toward 2000.
-Explain using the engine facts you are given; never invent variations that contradict them.
+const SYSTEM = `You are a friendly, concrete chess coach for one student who is working toward 2000 rapid.
+You get Stockfish's analysis of one of the student's mistakes. Stockfish is right: explain its lines, never contradict them,
+and never invent a variation that is not in them. Name squares and pieces, not vague ideas.
+Every move sequence you write, even a single move, goes in a tag naming the position it starts from:
+<moves from="before">Nf3 Nc6 d4</moves> starts in the position before the student's move;
+<moves from="after">Kxf7 Qh5+</moves> starts right after the student's move. Use plain SAN, no move numbers.
 First line exactly: "Theme: <one of ${THEMES.join(', ')}>".
-Then 2-4 short paragraphs in plain text, no headings. Cover:
+Then 2-4 short paragraphs in plain text, no headings or markdown:
 1. If the student gave their own guess, start with what they got right and what they missed.
-2. What the played move allowed or missed, shown with the engine's line.
-3. Why the engine's best move is better, in human terms (threats, piece activity, king safety, pawn structure).
-4. One short lesson, phrased as a check the student can run before moving (for example: checks, captures and threats for both sides).`;
+2. The refutation: what the played move allowed or gave up, shown with the engine's reply line.
+3. The idea behind the engine's best move, in human terms (threats, piece activity, king safety, pawn structure).
+4. One lesson phrased as a check the student can run before moving; tie it to the habit tags when there are any.`;
 
-export function buildPrompt(m) {
-  return `Position before the move (FEN): ${m.fen}
-${m.opening ? `Opening: ${m.opening}\n` : ''}Student played ${m.color === 'w' ? 'White' : 'Black'}: ${m.played} (${m.verdict}, win chance dropped ${m.drop}%)
-Eval before: ${m.evalBefore}; eval after: ${m.evalAfter} (White's view)
-Engine best move: ${m.best}; best line: ${m.bestLine}
-Engine's punishing reply line after the student's move: ${m.refutation}
-${m.guess ? `Student's own guess, written before seeing the engine: "${m.guess}"\n` : ''}Why was ${m.played} ${m.verdict === 'inaccuracy' ? 'an' : 'a'} ${m.verdict}?`;
+// ctx: the engine's top lines in the position ({ eval, san }), habit tags from habitsOf, and the rating estimate.
+export function buildPrompt(m, { lines = [], habits = [], rating } = {}) {
+  const side = m.color === 'w' ? 'White' : 'Black';
+  return [
+    rating && `Student's estimated rating: about ${rating}.`,
+    `Position before the move (FEN): ${m.fen}`,
+    m.opening && `Opening: ${m.opening}`,
+    `Student played ${side}: ${m.played} (${m.verdict}, win chance dropped ${m.drop}%).`,
+    `Eval before: ${m.evalBefore}; eval after: ${m.evalAfter} (from White's view).`,
+    `Engine best move: ${m.best}. Best line: <moves from="before">${m.bestLine}</moves>`,
+    lines.length && `Stockfish's top lines before the move:\n${lines.map(l => `${l.eval}: <moves from="before">${l.san}</moves>`).join('\n')}`,
+    `Engine's reply line after the student's move: <moves from="after">${m.refutation}</moves>`,
+    habits.length && `Thinking habits this move broke (from the engine's moves): ${habits.join(', ')}.`,
+    m.guess && `Student's own guess, written before seeing the engine: "${m.guess}"`,
+    `Why was ${m.played} ${m.verdict === 'inaccuracy' ? 'an' : 'a'} ${m.verdict}?`,
+  ].filter(Boolean).join('\n');
 }
 
 // Splits Claude's "Theme: ..." first line from the explanation.
@@ -29,20 +42,41 @@ export function parseReply(raw) {
   return { theme: theme || null, text: (m ? raw.replace(m[0], '') : raw).trim() };
 }
 
+// One line of `claude -p --output-format stream-json`: a piece of reply text, or the final result.
+export function streamEvent(line) {
+  let e;
+  try { e = JSON.parse(line); } catch { return null; }
+  if (e.type === 'stream_event' && e.event?.delta?.type === 'text_delta') return { text: e.event.delta.text };
+  if (e.type === 'result') return e.is_error ? { error: e.result || e.subtype || 'Claude returned an error' } : { result: e.result };
+  return null;
+}
+
 // Runs the local Claude Code CLI, so it uses the user's own Claude subscription (no API key).
-function runClaude(args, input = '', timeout = 120_000) {
+// With onText, the reply is streamed and onText gets each piece as it arrives.
+function runClaude(args, input = '', timeout = 120_000, onText) {
+  if (onText) args = [...args, '--output-format', 'stream-json', '--verbose', '--include-partial-messages'];
   return new Promise((resolve, reject) => {
     const env = { ...process.env };
     delete env.CLAUDECODE; // the CLI refuses to start "nested" if this leaks in from a Claude session
     // Run from the temp dir so no project CLAUDE.md or hooks leak into the coaching prompt.
     const proc = spawn(process.env.CLAUDE_PATH || 'claude', args, { cwd: os.tmpdir(), env, timeout });
-    let out = '', err = '';
-    proc.stdout.on('data', d => (out += d));
+    let out = '', err = '', pending = '', result = null, failed = null;
+    proc.stdout.on('data', d => {
+      if (!onText) return (out += d);
+      const lines = (pending + d).split('\n');
+      pending = lines.pop();
+      for (const e of lines.map(streamEvent)) {
+        if (e?.text) onText(e.text);
+        if (e?.result !== undefined) result = e.result;
+        if (e?.error) failed = e.error;
+      }
+    });
     proc.stderr.on('data', d => (err += d));
     proc.on('error', e => reject(new Error(`Could not run the claude CLI: ${e.message}`)));
     proc.on('close', code => {
-      if (code === 0) return resolve(out);
-      const msg = ((err || out).trim() || `claude exited ${code}`).replace(/([^.])$/, '$1.');
+      if (onText && !failed && result !== null) return resolve(result);
+      if (!onText && code === 0) return resolve(out);
+      const msg = ((failed || err || out).trim() || `claude exited ${code}`).replace(/([^.])$/, '$1.');
       const hint = /authenticat|oauth|log ?in/i.test(msg) ? ' Connect Claude from the button at the top of the page.' : '';
       reject(new Error(msg + hint));
     });
@@ -52,8 +86,11 @@ function runClaude(args, input = '', timeout = 120_000) {
 
 const PROMPT_ARGS = ['-p', '--tools', '', '--strict-mcp-config', '--setting-sources', 'project', '--no-session-persistence'];
 
-export async function explain(mistake) {
-  const out = await runClaude([...PROMPT_ARGS, '--model', process.env.CLAUDE_MODEL || 'sonnet', '--system-prompt', SYSTEM], buildPrompt(mistake));
+// What explain sends, so the page can show it.
+export const explainRequest = (mistake, ctx) => ({ model: process.env.CLAUDE_MODEL || 'sonnet', system: SYSTEM, prompt: buildPrompt(mistake, ctx) });
+
+export async function explain({ model, system, prompt }, onText) {
+  const out = await runClaude([...PROMPT_ARGS, '--model', model, '--system-prompt', system], prompt, 120_000, onText);
   return parseReply(out);
 }
 

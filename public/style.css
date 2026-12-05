@@ -108,6 +108,10 @@ input[type="radio"] { accent-color: var(--felt); }
 .coach { padding: 12px 18px 18px; }
 .coach h2 { margin: 0 0 6px; font: 700 17px var(--display); }
 .coach-text { white-space: pre-wrap; max-width: 62ch; }
+.claude-sent { margin: 0 0 10px; }
+.claude-sent summary { cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 600; }
+.claude-sent pre { max-height: 240px; overflow: auto; white-space: pre-wrap; font-size: 12px; background: var(--wall); border: 1px solid var(--rule); border-radius: 4px; padding: 8px; margin: 6px 0 0; }
+.coach-text .error { color: var(--blunder); }
 .guess { display: grid; gap: 8px; margin-top: 12px; }
 textarea, #token { width: 100%; border: 1px solid var(--rule); border-radius: 4px; padding: 8px; background: #fff; }
 
@@ -182,3 +186,9 @@ cg-board square.q-bad { background-color: rgb(214 60 50 / 0.55); box-shadow: ins
 #log-entries ol { margin: 2px 0 0; padding-left: 18px; color: var(--muted); }
 .checklist { margin: 10px 0 0; padding: 8px 12px 8px 30px; background: #fff8e6; border: 1px solid #e8d29a; border-radius: 4px; font-size: 14px; }
 .checklist li { margin: 2px 0; }
+
+/* Hoverable move lines and the mini board that plays them */
+.line-chip { background: var(--wall); border-bottom: 1px dashed var(--felt); border-radius: 3px; padding: 0 3px; cursor: help; }
+.line-chip:hover, .line-chip:focus { background: var(--rule); outline: none; }
+.preview { position: fixed; z-index: 20; width: 240px; height: 240px; border: 1px solid var(--rule); border-radius: 4px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.25); pointer-events: none; }
+.preview[hidden] { display: none; }

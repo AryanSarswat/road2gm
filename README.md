@@ -34,9 +34,10 @@ Env overrides: `PORT`, `STOCKFISH_PATH`, `CLAUDE_PATH`, `CLAUDE_MODEL` (default 
 - **Drawing**: right-click drag for an arrow, right-click a square to circle it (Shift/Alt/Ctrl change the colour), left-click clears.
 - **Engine log** (bottom right): every search by both engines with depth, positions searched, speed, time, hash use and the lines explored.
 - **Pre-move checklist** (toggle, on by default): in positions where a thinking habit is at stake (a capture is available, they just captured, you're in check, it's an endgame), short reminders appear under the board. Built from the board alone, without the engine, so it doesn't count as help.
+- **Line previews**: hover over a move in the scoresheet, an engine line, or a line in Claude's explanation, and a small board plays it through.
 - **Engine settings** (Play tab): opponent thinking time, analysis depth, number of engine lines, CPU threads, hash memory.
 
-Mistakes are judged by the drop in win chance (lichess's curve and 5/10/15-point thresholds), so a big eval drop in an already won position is not a blunder. Clicking a marked move asks for your own guess first, then Claude explains using Stockfish's best line and refutation.
+Mistakes are judged by the drop in win chance (lichess's curve and 5/10/15-point thresholds), so a big eval drop in an already won position is not a blunder. Clicking a marked move asks for your own guess first, then Claude explains using Stockfish's best line, top three lines, refutation, your habit tags and rating estimate. The reply streams in with a timer, and "Claude is thinking" opens to show exactly what was sent. Claude tags every line with the position it starts from; the app checks each one with chess.js and shows illegal lines as plain text.
 
 ## Your data
 
