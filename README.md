@@ -5,13 +5,12 @@ Local chess trainer for getting from about 1450 to 2000 rapid: play Stockfish at
 ## Run
 
 ```bash
-brew install stockfish   # once
-npm install              # once
-npm start                # then open http://localhost:3000
-npm test                 # unit tests (needs Stockfish on PATH)
-npm run lint             # ESLint
-npm run verify-courses   # slow: re-checks every course exercise with Stockfish at depth 22
+make install          # once: Stockfish (Homebrew) and npm packages
+make start            # then open http://localhost:3000
+make                  # lists every command: dev, restart, test, lint, lint-fix, verify-courses, ci, release TAG=v1.0.0, clean
 ```
+
+The npm scripts behind them still work (`npm start`, `npm test`, `npm run lint`, `npm run verify-courses`).
 
 Claude features (mistake explanations, plan research) call the Claude Code CLI (`claude -p`) on this Mac, so they run on your Claude subscription, not an API key. Click "Connect Claude" at the top of the app: run `claude setup-token` once, paste the token, and the app tests it and saves it to `.env` (git-ignored, read by `npm start`).
 
@@ -37,6 +36,8 @@ Env overrides: `PORT`, `STOCKFISH_PATH`, `CLAUDE_PATH`, `CLAUDE_MODEL` (default 
 - **Pre-move checklist** (toggle, on by default): in positions where a thinking habit is at stake (a capture is available, they just captured, you're in check, it's an endgame), short reminders appear under the board. Built from the board alone, without the engine, so it doesn't count as help.
 - **Line previews**: hover over a move in the scoresheet, an engine line, or a line in Claude's explanation, and a small board plays it through.
 - **Engine settings** (Play tab): opponent thinking time, analysis depth, number of engine lines, CPU threads, hash memory.
+
+While you think, Stockfish also analyses the positions after its top three moves, so when you play one of them your move is judged at once.
 
 Mistakes are judged by the drop in win chance (lichess's curve and 5/10/15-point thresholds), so a big eval drop in an already won position is not a blunder. Clicking a marked move asks for your own guess first, then Claude explains using Stockfish's best line, top three lines, refutation, your habit tags and rating estimate. The reply streams in with a timer, and "Claude is thinking" opens to show exactly what was sent. Claude tags every line with the position it starts from; the app checks each one with chess.js and shows illegal lines as plain text.
 

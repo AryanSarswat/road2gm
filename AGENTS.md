@@ -15,6 +15,8 @@ Notes for coding agents working on road2gm. Read README.md first for what the ap
 
 ## Commands
 
+`make` lists everything (`make ci` = lint + test, `make release TAG=v1.2.3` tags a release). Underneath:
+
 ```bash
 npm start                # needs `brew install stockfish`
 npm test                 # node --test; engine tests spawn real Stockfish
@@ -24,7 +26,7 @@ npm run verify-courses   # depth-22 Stockfish check of every exercise; run after
 
 ## Engines
 
-Two Stockfish processes: `opponent` (strength-limited by level) and `analyst` (full strength; eval bar, mistake judging, engine lines, move colours). Defaults: opponent 300 ms/move (Full strength at least 1 s), analysis depth 16, 3 lines, 1 thread, 16 MB hash; move colours stay at depth 10 with MultiPV 256 so they are instant. Analysis is also capped at 4 s (`go depth N movetime 4000`): uncapped depth-20 searches took up to 50 s in sharp positions and queued everything behind them. Engine-line and move-colour searches that a newer request has superseded are skipped (`search(..., isStale)`). User changes live in `data/profile.json` under `engine`, ranges in `src/settings.js`.
+Two Stockfish processes: `opponent` (strength-limited by level) and `analyst` (full strength; eval bar, mistake judging, engine lines, move colours). Defaults: opponent 300 ms/move (Full strength at least 1 s), analysis depth 16, 3 lines, 1 thread, 16 MB hash; move colours stay at depth 10 with MultiPV 256 so they are instant. Analysis is also capped at 4 s (`go depth N movetime 4000`): uncapped depth-20 searches took up to 50 s in sharp positions and queued everything behind them. Engine-line and move-colour searches that a newer request has superseded are skipped (`search(..., isStale)`). On the player's turn the client calls `/api/prefetch`, which analyses the positions after the top three moves into `analysisCache`; an `/api/analyze` for any other position stops that prefetch. User changes live in `data/profile.json` under `engine`, ranges in `src/settings.js`.
 
 ## Conventions
 

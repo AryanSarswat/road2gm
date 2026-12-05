@@ -197,8 +197,13 @@ function afterPositionChange() {
     setStatus('Your move.');
     const g = game;
     quality = $('show-quality').checked && !drill ? loadQuality(chess.fen(), color) : null;
-    beforeEval = api('/api/analyze', { fen: chess.fen() });
-    beforeEval.then(a => { if (g === game && !exercise) showEval(a.score); }, () => {});
+    const fen = chess.fen();
+    beforeEval = api('/api/analyze', { fen });
+    beforeEval.then(a => {
+      if (g !== game || exercise) return;
+      showEval(a.score);
+      if (chess.fen() === fen) api('/api/prefetch', { fen }).catch(() => {}); // so judging your move is instant if it's a top move
+    }, () => {});
   } else {
     engineTurn();
   }

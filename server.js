@@ -1,8 +1,8 @@
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { validateFen } from 'chess.js';
-import { Engine } from './src/engine.js';
+import { Chess, validateFen } from 'chess.js';
+import { Engine, analysisCache } from './src/engine.js';
 import { explain, explainRequest, testConnection, researchWeakness, pageSays } from './src/coach.js';
 import { analyse, examplesOf } from './src/plan.js';
 import { estimate, history, gameAccuracy, PRIOR } from './src/rating.js';
@@ -50,6 +50,10 @@ const latest = (kind, fen) => {
   return () => newest[kind] !== token;
 };
 const analyst = new Engine('Analyst', logSearch); // full strength, used only to judge moves
+
+// Judging a move needs the position after it. While the player thinks, the positions after the engine's top
+// three moves are analysed ahead (see /api/prefetch), so judging is instant when they play one of them.
+const analysisOf = analysisCache((fen, depth, opts, isStale) => analyst.search(fen, analysisGo(depth), { MultiPV: 1, ...opts }, isStale));
 
 // URL prefix -> folder served as static files.
 const STATIC = {
@@ -154,7 +158,26 @@ const routes = {
   },
   'POST /api/analyze': async ({ fen }) => {
     const { analysisDepth, Threads, Hash } = await engineSettings();
-    return analyst.search(checkFen(fen), analysisGo(analysisDepth), { MultiPV: 1, Threads, Hash });
+    fen = checkFen(fen);
+    if (!analysisOf.has(fen, analysisDepth)) { // the player went another way: drop what was prepared
+      latest('prefetch');
+      analyst.stopIfStale();
+    }
+    return analysisOf(fen, analysisDepth, { Threads, Hash });
+  },
+  // Analyses the positions after the engine's top three moves, while the player is still thinking.
+  'POST /api/prefetch': async ({ fen }) => {
+    const { analysisDepth, Threads, Hash } = await engineSettings();
+    fen = checkFen(fen);
+    const isStale = latest('prefetch', fen);
+    const top = await analyst.search(fen, 'go depth 10', { MultiPV: 3, Threads, Hash }, isStale);
+    const after = (top?.lines ?? []).map(l => {
+      const c = new Chess(fen);
+      c.move({ from: l.move.slice(0, 2), to: l.move.slice(2, 4), promotion: l.move[4] });
+      return c.fen();
+    });
+    await Promise.all(after.map(f => analysisOf(f, analysisDepth, { Threads, Hash }, isStale)));
+    return { prepared: after.length };
   },
   // Stockfish's top lines, for the engine-lines panel.
   'POST /api/lines': async ({ fen }) => {

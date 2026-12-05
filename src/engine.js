@@ -18,13 +18,18 @@ export class Engine {
 
   send(cmd) { this.proc.stdin.write(cmd + '\n'); }
 
+  // Ends the running search early if it has gone stale; it still resolves, with what it found so far.
+  stopIfStale() {
+    if (this.running?.isStale?.()) this.send('stop');
+  }
+
   // Returns { bestmove, pv, score, lines, stats } where scores are from White's view: { cp } or { mate }.
   // lines holds the first move and score of every MultiPV line (just one unless MultiPV is set).
   // isStale, if given, is checked when the search's turn comes; a stale search is skipped and resolves to null.
   search(fen, go, options = {}, isStale) {
     if (/[\r\n]/.test(fen)) return Promise.reject(new Error('Invalid FEN'));
     const run = () => isStale?.() ? null : new Promise(resolve => {
-      this.running = { fen, go, since: Date.now() };
+      this.running = { fen, go, since: Date.now(), isStale };
       const whiteToMove = fen.split(' ')[1] === 'w';
       let pv = [], score = { cp: 0 };
       const lines = {};
@@ -61,4 +66,29 @@ export class Engine {
     });
     return (this.queue = this.queue.then(run, run));
   }
+}
+
+// Remembers analyses by depth and FEN. A prefetch (isStale given) may be skipped or stopped and is then forgotten;
+// once a real request (no isStale) asks for the same position it is claimed, so it can no longer go stale.
+export function analysisCache(search, max = 64) {
+  const entries = new Map();
+  const analyse = (fen, depth, opts, isStale) => {
+    const key = `${depth} ${fen}`;
+    const cached = entries.get(key);
+    if (cached) {
+      if (!isStale) cached.claimed = true;
+      return cached.result;
+    }
+    const entry = { claimed: !isStale };
+    const stale = () => !entry.claimed && isStale();
+    entry.result = search(fen, depth, opts, stale).then(r => {
+      if (!r || stale()) entries.delete(key); // skipped or cut short: not worth keeping
+      return r;
+    }, e => { entries.delete(key); throw e; });
+    entries.set(key, entry);
+    if (entries.size > max) entries.delete(entries.keys().next().value);
+    return entry.result;
+  };
+  analyse.has = (fen, depth) => entries.has(`${depth} ${fen}`);
+  return analyse;
 }
