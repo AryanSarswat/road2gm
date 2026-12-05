@@ -1,0 +1,303 @@
+{
+  "id": "thinking",
+  "title": "Thinking process: blunder-check and defence",
+  "summary": "A move-by-move routine for club players who lose games to one-move oversights: read the opponent's threat, blunder-check your own move, count exchanges, meet mating attacks, spot in-between moves, and scan checks, captures and threats for both sides.",
+  "sources": [
+    {
+      "title": "Dan Heisman: Types of chess thought process errors (chess.com blog)",
+      "url": "https://www.chess.com/blog/danheisman/types-of-chess-thought-process-errors",
+      "note": "The idea of 'hope chess' (playing a move without checking the opponent's forcing replies) and 'look wide before you look deep'; used as the frame for the safety-check lesson."
+    },
+    {
+      "title": "Daniel Naroditsky: How to Avoid Blunders, Part 1 (chess.com)",
+      "url": "https://www.chess.com/article/view/how-to-avoid-blunders-part-1",
+      "note": "The idea of a short final check before moving: scan for double attacks, pins and mating ideas, even in positions that look quiet."
+    },
+    {
+      "title": "Exeter Chess Club: A Thinking Process",
+      "url": "https://exeterchessclub.org.uk/content/thinking-process",
+      "note": "Overview of Kotov/Purdy/Heisman-style move routines: threats first, then candidate moves, then a final safety check; and the list of ways to meet a threat (avoid, block, capture, defend)."
+    },
+    {
+      "title": "Checks, Captures & Threats: what is it and why is it important (lichess blog)",
+      "url": "https://lichess.org/@/mullerrj/blog/checks-captures--threats-what-is-it-and-why-is-it-important/d8AEWh7V",
+      "note": "The CCT scan applied to both sides, including the opponent's forcing replies after your candidate move (seen via search summary; the page itself refused automated access)."
+    },
+    {
+      "title": "How I Got 2000: A Guide for You (chess.com blog)",
+      "url": "https://www.chess.com/blog/KingsideCastleNotation/how-i-got-2000-a-guide-for-you",
+      "note": "A club player's view that a consistent blunder check matters more than opening study on the way to 2000."
+    }
+  ],
+  "lessons": [
+    {
+      "title": "What does my opponent threaten?",
+      "text": "Most club games are lost to moves the opponent announced one move earlier. So the first question every move is not 'what do I want?' but 'what did that move change?' Imagine it were your opponent's turn again: which of their checks, captures and attacks would now work?\n\nOnce you have named the threat, list the ways to meet it: move the target, block the line, capture the attacker, add a defender, or answer with a bigger threat of your own. Then test each one. Often several look fine and only one actually holds.\n\nChecklist: 1. What does the last move attack, and what did it stop defending? 2. If I passed, what would they play? 3. Is the attacking piece itself loose? Taking it can be the best defence. 4. Which defence also improves my position? 5. If only one move survives, play it even if it looks ugly.",
+      "exercises": [
+        {
+          "fen": "r1bqk2r/pppp1ppp/5n2/4p3/2BnPP2/8/PPP3PP/RNBQ1RK1 b kq - 0 7",
+          "prompt": "Black to move. White just played f4. What does it threaten, and which move meets it?",
+          "solution": [
+            "d7d6"
+          ],
+          "expect": "equal",
+          "explanation": "f4 threatens fxe5, which kicks the f6 knight and opens the f-file towards f7. ...d6 lets Black recapture on e5 with the pawn and frees the c8 bishop. ...Qe7 fails to fxe5 Qxe5 Bf4 and Bxf7+, and ...Nc6 to Bxf7+ followed by fxe5."
+        },
+        {
+          "fen": "r1bqkb1r/pppn1ppp/3p1n2/4p1N1/2BPP3/8/PPP2PPP/RNBQK2R b KQkq - 4 5",
+          "prompt": "Black to move. The white knight jumped to g5. Name both threats on f7, then stop them.",
+          "solution": [
+            "d6d5"
+          ],
+          "expect": "equal",
+          "explanation": "Knight and bishop both hit f7: Nxf7 forks queen and rook, and Bxf7+ pulls the king out. ...d5 cuts the bishop off, so f7 is attacked once and defended once. ...Nb6 loses to Bxf7+ and ...c6 to Nxf7."
+        },
+        {
+          "fen": "r1bqkbnr/pppn1ppp/3p4/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 3 4",
+          "prompt": "Black to move. Knight and bishop aim at f7 again. Before you defend, ask: is the attacker itself safe?",
+          "solution": [
+            "d8g5"
+          ],
+          "expect": "winning",
+          "explanation": "The g5 knight has no defender and your queen sees it along d8-g5. Taking it removes the threat and wins a piece. Always check whether the attacking piece is loose before defending against it."
+        },
+        {
+          "fen": "4rrk1/2p2ppp/p7/1p6/3P2Pb/1BP4Q/PP1BK1P1/RN5q w - - 4 23",
+          "prompt": "White to move (Capablanca-Marshall, New York 1918). The rook checks on e8. Several moves get out of check; only one keeps the win. Look at Black's queen and bishop after each.",
+          "solution": [
+            "e2d3"
+          ],
+          "expect": "winning",
+          "explanation": "Blocking loses material at once: Be3 runs into ...Qe1+ and ...Rxe3, Qe3 simply drops the queen, and Be6 drops the bishop. Kf3?? walks into ...Qf1 mate. Kd3 and then Kc2 takes the king out of the checks, after which White's extra pieces decide. Capablanca played exactly this."
+        }
+      ]
+    },
+    {
+      "title": "Safety check: is my move safe?",
+      "text": "You have found a move you like. Before you touch the piece, play it in your head and look at the board from the other side of the table. Playing the move and hoping the opponent misses the reply is how most rapid games are thrown away.\n\nThe check takes seconds once it is a habit. It catches captures that walk into a pin, queen moves onto a forkable square, and grabs that leave the back rank or king unguarded. If the tempting move fails, do not panic: the position usually still has one good move, often a quiet one.\n\nChecklist: 1. Picture the position after my move. 2. What are their checks, captures and threats now? 3. Is the piece I moved safe on its new square, and is everything it used to defend still defended? 4. Did I open a line (file, diagonal, back rank) towards my king or queen? 5. Only then press the clock.",
+      "exercises": [
+        {
+          "fen": "r1bqkb1r/pppp1ppp/3n4/1B2R3/8/8/PPPP1PPP/RNBQ2K1 b kq - 0 7",
+          "prompt": "Black to move. Rxe5+ is check. Blocking with ...Qe7 offers a queen trade and looks natural. Blunder-check it first.",
+          "solution": [
+            "f8e7"
+          ],
+          "expect": "equal",
+          "explanation": "...Qe7?? loses the queen to Rxe7+ Bxe7: Black gets only a rook for it. ...Be7 blocks safely, and Black castles next move."
+        },
+        {
+          "fen": "r1b1kbnr/pppp1ppp/2n5/4P3/8/5N2/PqPBPPPP/RN1QKB1R w KQkq - 0 6",
+          "prompt": "White to move. Black's queen grabbed b2 and eyes the a1 rook. Bc3, attacking the queen, looks natural. Blunder-check it and find the move that keeps White clearly better.",
+          "solution": [
+            "b1c3"
+          ],
+          "explanation": "Bc3? meets ...Bb4!, pinning the bishop to the queen; White has to retreat and Black takes the a1 rook. Nc3 develops with no loose pieces, and it is Black's queen that is now short of squares."
+        },
+        {
+          "fen": "rnbqk1nr/ppp2ppp/8/4P3/1bP5/4p3/PP1B1PPP/RN1QKBNR w KQkq - 0 6",
+          "prompt": "White to move. Bxb4 wins a bishop. Blunder-check the capture: what happens on f2 afterwards?",
+          "solution": [
+            "f2e3"
+          ],
+          "expect": "equal",
+          "explanation": "After Bxb4? exf2+ Ke2 fxg1=N+! the pawn promotes to a knight with check: after Rxg1 ...Bg4+ wins the white queen, and after Ke1 ...Qh4+ gives Black a winning attack. fxe3 removes the dangerous pawn first; the game stays level."
+        },
+        {
+          "fen": "r4rk1/2p2ppp/p2b4/1p6/3P2bq/1BP2Q1P/PP2RnP1/RNB3K1 w - - 2 17",
+          "prompt": "White to move (Capablanca-Marshall, New York 1918). The bishop hits your queen. Two captures tempt you: Qxf2, grabbing the knight, and hxg4. Check both.",
+          "solution": [
+            "h3g4"
+          ],
+          "explanation": "Qxf2? walks into ...Bg3!, hitting the queen again, and White must give it up for bishop and knight. hxg4 removes the attacker; Black's ...Bh2+ looks scary but after Kf1 the white king survives and White keeps the extra material."
+        }
+      ]
+    },
+    {
+      "title": "Counting attackers and defenders",
+      "text": "Before you capture on a square, count. List every piece that attacks it and every piece that defends it, including pieces lined up behind another (a rook behind a queen counts too). If you have more attackers than they have defenders, you can usually win what stands there.\n\nThe order matters. Capture with your cheapest piece first and keep the queen for last, otherwise the opponent simply stops recapturing once you have put a valuable piece on the square. And a defender only counts if it can really recapture: a pinned piece, or one that would leave mate behind, is not a defender.\n\nChecklist: 1. Attackers, cheapest first. 2. Defenders, cheapest first. 3. Cross out pinned or overloaded defenders. 4. Play the sequence in your head and stop at the point where either side would rather not continue. 5. Do the same count for your own pieces when they are attacked.",
+      "exercises": [
+        {
+          "fen": "3rr1k1/ppq2ppp/4b3/3n4/8/2N1BQ2/PPP2PPP/3RR1K1 w - - 0 1",
+          "prompt": "White to move. The d5 knight is attacked three times and defended twice. Win it, and pick the right piece to start.",
+          "solution": [
+            "c3d5"
+          ],
+          "expect": "winning",
+          "explanation": "Nxd5 wins the knight: after ...Bxd5 Rxd5 Rxd5 Qxd5 White comes out a piece up, and Black's best try ...Qxc2 does not change that. Starting with Rxd5? lets Black answer ...Bxd5 Nxd5 and stop recapturing: White has only knight and bishop for the rook, a much smaller gain."
+        },
+        {
+          "fen": "r1b1k2r/ppq2ppp/4p3/3n4/8/2N1Q3/PPP2PPP/R1B1R1K1 w kq - 0 1",
+          "prompt": "White to move. The d5 knight seems defended by the e6 pawn. Count again.",
+          "solution": [
+            "c3d5"
+          ],
+          "expect": "winning",
+          "explanation": "The e6 pawn is pinned to the black king by the queen on e3 with the rook behind it, so it cannot recapture. A pinned piece is not a defender: Nxd5 wins a clean piece."
+        },
+        {
+          "fen": "3r2k1/ppp2ppp/2n2q2/8/3N4/1N4Q1/PPP2PPP/3R2K1 b - - 0 1",
+          "prompt": "Black to move. White's d4 knight is attacked by your knight, rook and queen and defended by a knight and a rook. Start the exchanges with the right piece.",
+          "solution": [
+            "c6d4"
+          ],
+          "expect": "equal",
+          "explanation": "Cheapest first, queen last: after ...Nxd4 Nxd4 Rxd4 Rxd4 Qxd4 material is level again. Starting with ...Qxd4 lets White take the queen with the knight or the rook."
+        },
+        {
+          "fen": "rn2kb1r/p3qppp/2p2n2/1p2p1B1/2B1P3/1QN5/PPP2PPP/R3K2R w KQkq - 0 10",
+          "prompt": "White to move (Morphy-Duke Karl and Count Isouard, Paris 1858). Count b5: knight, bishop and queen (through b4) attack it, only the c6 pawn defends it. What does the count allow?",
+          "solution": [
+            "c3b5"
+          ],
+          "expect": "winning",
+          "explanation": "Three attackers against one defender: Nxb5 cxb5 Bxb5+ gives White two pawns and a crushing attack for the knight, with the black king stuck in the centre. Starting with Bxb5 instead gives up far more of the advantage."
+        }
+      ]
+    },
+    {
+      "title": "Defending against mating threats",
+      "text": "When your king is threatened with mate, there are only a few ways out: capture the attacking piece or the piece supporting it, cover the mating square with another piece, block the line, give the king a flight square, or give check yourself and gain time. Go through them all, because usually only one actually works.\n\nTwo habits help. First, name the exact mating square and count who attacks and who defends it. Second, after finding a defence, ask what the attacker does next: a defence that loses the queen one move later is no defence.\n\nChecklist: 1. Which square, which pieces? 2. Can I take the attacker or its support? 3. Can I cover or block? 4. Do I have a check or capture that comes first? 5. Does my defence survive the next forcing move?",
+      "exercises": [
+        {
+          "fen": "5rk1/ppp1qppp/5P2/6Q1/8/7P/PP3PP1/3R2K1 b - - 0 1",
+          "prompt": "Black to move. White threatens Qxg7#. Find the only defence.",
+          "solution": [
+            "e7f6"
+          ],
+          "expect": "equal",
+          "explanation": "The f6 pawn supports the mate. ...Qxf6 removes it; after Qxf6 gxf6 the rook ending is level. ...g6 fails to fxe7, and the queen is lost."
+        },
+        {
+          "fen": "5r1k/pp3p1p/5PpQ/8/8/8/P1q2PPP/4R1K1 b - - 0 1",
+          "prompt": "Black to move. Qg7# is coming. Which piece can cover g7?",
+          "solution": [
+            "f8g8"
+          ],
+          "expect": "equal",
+          "explanation": "...Rg8 guards g7 and the black queen stays active. ...Qxf2+? Kxf2 only throws the queen away, and every other move allows Qg7#."
+        },
+        {
+          "fen": "rnbq1rk1/pppn1ppp/4p3/6NQ/1b6/3B4/PPP2PPP/RNB2RK1 b - - 0 1",
+          "prompt": "Black to move. Queen, bishop and knight all aim at h7. Stop Qxh7#.",
+          "solution": [
+            "h7h6"
+          ],
+          "expect": "equal",
+          "explanation": "...h6 shuts the queen out of h7. Bh7+ Kh8 gets White nowhere and the g5 knight must retreat. The natural ...Nf6? loses to Bxh7+ Kh8 Qh4, when the bishop on h7 gives White a discovered check whenever it likes."
+        },
+        {
+          "fen": "5rk1/pppq1ppp/5P2/6Q1/8/7P/PPP2PP1/3R2K1 b - - 0 1",
+          "prompt": "Black to move. White threatens Qxg7#, and your queen is attacked by the rook. Look at your checks first.",
+          "solution": [
+            "d7d1"
+          ],
+          "expect": "winning",
+          "explanation": "...Qxd1+ takes the rook with check. After Kh2 Black has a free move to deal with the mate (...g6) and is a rook up. Quiet defences such as ...g6 lose the queen to Rxd7."
+        }
+      ]
+    },
+    {
+      "title": "The in-between move",
+      "text": "A capture does not have to be answered with a recapture. Before taking back automatically, ask whether you have something stronger first: a check, a capture, or a bigger threat. If the opponent must answer it, you can usually recapture afterwards and pocket the extra gain.\n\nThe same idea works against you. When you calculate 'I take, he takes back', check whether the opponent has an in-between move instead. Many 'safe' exchanges fail because of one check in the middle.\n\nChecklist: 1. After every capture in your calculation, look for checks and threats before the recapture. 2. Ask whether the piece you are 'forced' to save can be left hanging for one move. 3. Make sure your in-between move does not let the opponent escape with their own piece.",
+      "exercises": [
+        {
+          "fen": "r1bqkb1r/pppn1ppp/5n2/3N2B1/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 6",
+          "prompt": "Black to move. White just took on d5, relying on the pin of your f6 knight. Is it really a pin?",
+          "solution": [
+            "f6d5",
+            "g5d8",
+            "f8b4",
+            "d1d2",
+            "e8d8"
+          ],
+          "accept": {
+            "4": [
+              "b4d2"
+            ]
+          },
+          "expect": "winning",
+          "explanation": "...Nxd5! Bxd8 Bb4+ is the in-between check: White must block with the queen, and after ...Kxd8 (or ...Bxd2+ first) Black has won a piece. This is the Elephant Trap."
+        },
+        {
+          "fen": "rnbqk1nr/ppp2ppp/8/4P3/1BP5/4p3/PP3PPP/RN1QKBNR b KQkq - 0 6",
+          "prompt": "Black to move. White just took your bishop. Do not recapture anything yet: find a stronger sequence.",
+          "solution": [
+            "e3f2",
+            "e1e2",
+            "f2g1n"
+          ],
+          "expect": "winning",
+          "explanation": "...exf2+ Ke2 fxg1=N+! promotes with check. If Rxg1, ...Bg4+ wins the white queen; after Ke1, ...Qh4+ keeps a decisive attack. A new queen on g1 would simply be taken without check. This is the Lasker Trap."
+        },
+        {
+          "fen": "r1bqk2r/ppp2ppp/2p2n2/2b3B1/4P3/3P4/PPP2PPP/RN1QKB1R b KQkq - 2 6",
+          "prompt": "Black to move. Bg5 attacks your queen. Before moving it, look for something bigger.",
+          "solution": [
+            "f6e4"
+          ],
+          "expect": "winning",
+          "explanation": "...Nxe4! If Bxd8, Bxf2+ Ke2 Bg4 is mate. White's best is to give up the bishop (for example Qe2 Qxg5), and Black is a piece up."
+        },
+        {
+          "fen": "r1bqkb1r/pppp1ppp/2n5/4p3/2B1N3/5N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+          "prompt": "Black to move. You took on e4 and White took back, so you are a piece down for the moment. Find the in-between move that wins it back.",
+          "solution": [
+            "d7d5"
+          ],
+          "expect": "equal",
+          "explanation": "...d5 forks the c4 bishop and the e4 knight. Once the bishop moves, ...dxe4 regains the piece. Any other move leaves Black a knight down."
+        }
+      ]
+    },
+    {
+      "title": "Checks, captures and threats for both sides",
+      "text": "Forcing moves come first: checks, then captures, then threats. Scan them before anything else, for you and for your opponent. It is the fastest way to find tactics and the fastest way to see what you are about to allow.\n\nThe common mistake is to scan only one side. When you are attacking, you forget their counter-checks. When you are defending, you forget that a check or capture of your own might come before their threat. A queen that has just been captured, or a piece that is attacked, can wait one move if your check is strong enough.\n\nChecklist: 1. My checks, captures, threats. 2. Their checks, captures, threats. 3. After my candidate move, their checks, captures, threats again. 4. Do not dismiss a check because it gives up material: look one move further.",
+      "exercises": [
+        {
+          "fen": "rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P3/2N5/PPPP1PPP/R1BbK2R w KQkq - 0 6",
+          "prompt": "White to move. Black just took your queen. Look at checks before anything else.",
+          "solution": [
+            "c4f7",
+            "e8e7",
+            "c3d5"
+          ],
+          "expect": "mate",
+          "explanation": "Bxf7+ Ke7 Nd5# is Legal's mate. The queen was a fair price: every square around the black king is covered by the minor pieces."
+        },
+        {
+          "fen": "r1b1kbnr/pppp1Npp/8/6q1/2BnP3/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
+          "prompt": "Black to move. White's knight took on f7 and attacks your queen and rook. Before saving anything, look at captures.",
+          "solution": [
+            "g5g2"
+          ],
+          "expect": "winning",
+          "explanation": "...Qxg2 attacks the h1 rook. If Rf1, ...Qxe4+ Be2 Nf3 is mate. White's knight trip left g2 undefended, which was the real point of ...Qg5."
+        },
+        {
+          "fen": "rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9",
+          "prompt": "White to move (Reti-Tartakower, Vienna 1910). Your knight on e4 was just taken. Checks first.",
+          "solution": [
+            "d3d8",
+            "e8d8",
+            "d2g5",
+            "d8c7",
+            "g5d8"
+          ],
+          "expect": "mate",
+          "explanation": "Qd8+! Kxd8 Bg5+ is a double check from bishop and rook. After ...Kc7 Bd8 is mate (and after ...Ke8, Rd8 mates)."
+        },
+        {
+          "fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16",
+          "prompt": "White to move (Morphy, Paris 1858). There is a mate in two. Start with a check.",
+          "solution": [
+            "b3b8",
+            "d7b8",
+            "d1d8"
+          ],
+          "expect": "mate",
+          "explanation": "Qb8+! Nxb8 Rd8 is mate: the knight had to leave d7, opening the d-file, and the bishop on g5 protects the rook and guards e7."
+        }
+      ]
+    }
+  ]
+}

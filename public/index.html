@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>road2gm</title>
+  <link rel="stylesheet" href="/vendor/chessground/assets/chessground.base.css">
+  <link rel="stylesheet" href="/vendor/chessground/assets/chessground.cburnett.css">
+  <link rel="stylesheet" href="/style.css">
+  <script type="importmap">
+    { "imports": { "chessground": "/vendor/chessground/dist/chessground.js", "chess.js": "/vendor/chess.js/chess.js" } }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wordmark">road2gm</div>
+    <button id="claude-pill" class="pill" data-state="checking">Checking Claude…</button>
+  </header>
+
+  <main class="room">
+    <section class="table" aria-label="Board">
+      <div class="evalbar" id="evalbar" aria-hidden="true"><div class="evalfill" id="evalfill"></div></div>
+      <div class="board-wrap">
+        <div id="board"></div>
+        <div class="under-board">
+          <p id="status" role="status"></p>
+          <p id="eval" class="eval-num" title="Engine evaluation, White's view">…</p>
+        </div>
+        <div class="tools">
+          <button id="hint" type="button">Hint</button>
+          <button id="takeback" type="button">Take back</button>
+          <button id="play-on" type="button">Continue against engine</button>
+          <label class="toggle"><input type="checkbox" id="show-quality"> Colour my options when I pick up a piece</label>
+          <label class="toggle"><input type="checkbox" id="show-lines"> Show engine lines</label>
+        </div>
+        <ol id="lines" class="lines" aria-label="Stockfish's top lines" hidden></ol>
+      </div>
+    </section>
+
+    <aside class="side">
+      <nav class="modes" role="tablist" aria-label="Mode">
+        <button role="tab" id="tab-play" aria-selected="true" aria-controls="panel-play">Play</button>
+        <button role="tab" id="tab-openings" aria-selected="false" aria-controls="panel-openings">Openings</button>
+        <button role="tab" id="tab-courses" aria-selected="false" aria-controls="panel-courses">Courses</button>
+        <button role="tab" id="tab-review" aria-selected="false" aria-controls="panel-review">Review <span id="due-count" class="count"></span></button>
+      </nav>
+
+      <section id="panel-play" role="tabpanel" aria-labelledby="tab-play" class="panel">
+        <div class="row">
+          <label for="level">Opponent</label>
+          <select id="level"></select>
+        </div>
+        <fieldset class="row seg">
+          <legend>You play</legend>
+          <label><input type="radio" name="play-color" value="w" checked> White</label>
+          <label><input type="radio" name="play-color" value="b"> Black</label>
+        </fieldset>
+        <p class="hint">Adaptive moves up a level when you win and down when you lose.</p>
+        <button class="primary" id="new-game">New game</button>
+        <details class="engine-settings">
+          <summary>Engine settings</summary>
+          <form id="engine-form">
+            <label>Opponent thinking time per move (ms) <input type="number" name="opponentMs"></label>
+            <label>Analysis depth <input type="number" name="analysisDepth"></label>
+            <p class="hint">Used to judge your moves, for the eval bar and for engine lines. Each extra step is slower.</p>
+            <label>Engine lines to show <input type="number" name="lines"></label>
+            <label>CPU threads <input type="number" name="Threads"></label>
+            <label>Hash memory (MB) <input type="number" name="Hash"></label>
+            <button class="secondary" type="submit">Save</button>
+            <p id="engine-result" class="hint" role="status"></p>
+          </form>
+        </details>
+      </section>
+
+      <section id="panel-openings" role="tabpanel" aria-labelledby="tab-openings" class="panel" hidden>
+        <div id="opening-list" class="opening-list" role="radiogroup" aria-label="Opening"></div>
+        <p id="opening-idea" class="idea"></p>
+        <fieldset class="row seg">
+          <legend>You play</legend>
+          <label><input type="radio" name="opening-color" value="w" checked> White</label>
+          <label><input type="radio" name="opening-color" value="b"> Black</label>
+        </fieldset>
+        <button class="primary" id="start-opening">Practise this opening</button>
+      </section>
+
+      <section id="panel-courses" role="tabpanel" aria-labelledby="tab-courses" class="panel" hidden>
+        <select id="course" aria-label="Course"></select>
+        <p id="course-summary" class="idea"></p>
+        <ol id="lessons" class="mistakes"></ol>
+        <p class="hint">Modelled on: <span id="course-sources" class="sources"></span></p>
+      </section>
+
+      <section id="panel-review" role="tabpanel" aria-labelledby="tab-review" class="panel" hidden>
+        <section class="rating" aria-label="Rating estimate">
+          <h3>Your rating estimate</h3>
+          <p id="rating-text"></p>
+          <svg id="rating-chart" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Estimate after each rated game, with its 90% range" hidden></svg>
+          <p class="hint">Each finished game against an Elo level is compared with what the Elo formula expects at each rating, starting from your stated 1400-1500 with wide uncertainty, so the range narrows as you play. It is on Stockfish's Elo scale, calibrated against other engines at longer time controls, so treat it as a guide, not your chess.com number. Accuracy is shown but not turned into Elo, because studies find it predicts rating poorly on its own.</p>
+        </section>
+        <button class="primary" id="review" disabled>Nothing due</button>
+        <button class="secondary" id="show-plan" type="button">Today's plan</button>
+        <p id="themes" class="themes"></p>
+        <p class="hint">Missed positions come back soon. Ones you solve return after 1, 3, 7, 16 and 35 days.</p>
+        <ol id="mistakes" class="mistakes"></ol>
+      </section>
+
+      <section class="game" aria-label="Game">
+        <p id="opening-name" class="opening-name"></p>
+        <ol id="sheet" class="sheet" aria-label="Scoresheet"></ol>
+      </section>
+
+      <section class="coach" aria-label="Coach">
+        <h2>Coach</h2>
+        <div id="coach" class="coach-text">Mistakes get marked in the scoresheet with ?!, ? or ??. Click one to go through it with Claude.</div>
+        <div id="coach-actions" class="coach-actions"></div>
+        <form id="guess-form" class="guess" hidden>
+          <label for="guess">Before Claude answers: what went wrong, and what would you play instead?</label>
+          <textarea id="guess" rows="3" placeholder="Optional, but you'll learn more if you try"></textarea>
+          <button class="primary" type="submit">Explain</button>
+        </form>
+      </section>
+    </aside>
+  </main>
+
+  <details id="engine-log" class="engine-log">
+    <summary>Engine log</summary>
+    <ol id="log-entries" aria-live="off"></ol>
+  </details>
+
+  <dialog id="claude-dialog" aria-labelledby="claude-title">
+    <form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form>
+    <h2 id="claude-title">Connect Claude</h2>
+    <p>Claude explains your mistakes using your Claude subscription. It needs a token from the Claude Code command line, once.</p>
+    <ol class="steps">
+      <li>
+        <p>In Terminal, run this. It opens your browser to approve, then prints a token.</p>
+        <div class="cmd"><code>claude setup-token</code><button type="button" id="copy-cmd">Copy</button></div>
+      </li>
+      <li>
+        <form id="token-form">
+          <label for="token">Paste the token here</label>
+          <div class="cmd">
+            <input id="token" type="password" autocomplete="off" spellcheck="false" required>
+            <button class="primary" type="submit">Connect</button>
+          </div>
+        </form>
+      </li>
+    </ol>
+    <p id="token-result" role="status"></p>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+{
+  "id": "tactics",
+  "title": "Tactical motifs",
+  "summary": "The six tactical patterns that decide most club games between 1400 and 2000: forks, pins, skewers, discovered attacks, removing the defender, and combinations of them. Each lesson explains the idea, gives a checklist for spotting it over the board, and drills it with positions that get harder as you go.",
+  "sources": [
+    {
+      "title": "The Woodpecker Method Explained (Chessable blog on chess.com)",
+      "url": "https://www.chess.com/blog/Chessable/the-woodpecker-method-explained-turbocharge-your-tactical-and-strategic-vision",
+      "note": "Practice structure: solve a fixed set of exercises, then repeat the same set in shorter and shorter cycles so the patterns become automatic. We suggest re-solving this course the same way."
+    },
+    {
+      "title": "The Michael de la Maza Story (chess.com)",
+      "url": "https://www.chess.com/article/the-michael-de-la-maza-story",
+      "note": "The idea, from Rapid Chess Improvement, that an adult improver gains most from basic tactical motifs drilled in repeated circles before anything else."
+    },
+    {
+      "title": "Lichess Practice",
+      "url": "https://lichess.org/practice",
+      "note": "Motif order and grouping: pin, skewer, fork, discovered attack and double check taught as separate building blocks before mixed positions."
+    },
+    {
+      "title": "The Steps Method: attacking targets (Han Schut, lichess blog)",
+      "url": "https://lichess.org/@/HanSchut/blog/the-steps-method-attacking-targets/0L2Mbyvw",
+      "note": "Treating the double attack as the root of most tactics, with its targets grouped as material, the king and mating squares."
+    }
+  ],
+  "lessons": [
+    {
+      "title": "Double attacks and forks",
+      "text": "A double attack is one move that creates two threats. Your opponent gets one move in reply, so they can usually parry only one of them. When a single piece makes both threats we call it a fork. Knights are the famous forkers because nothing can block them, but queens, pawns and even kings fork too.\n\nThe best targets are the king (a check must be answered), the queen, undefended pieces and mate squares. A fork that attacks one defended piece and one undefended piece wins the undefended one. A fork that includes a check is the strongest kind, because the reply is forced.\n\nHow to spot it: (1) List every enemy piece that is loose (undefended) or more valuable than the piece that would attack it. (2) Look at the king, the queen and the rooks: are two of them a knight's jump apart from one square, or on the same rank, file or diagonal as one square? (3) Ask which of your pieces can land on that square, and whether a capture or a check first can drag an enemy piece onto a forkable square.",
+      "exercises": [
+        {
+          "fen": "r3kb1r/ppp2ppp/2n1b1q1/1N6/4P3/5Q2/PPP2PPP/R1B1KB1R w KQkq - 0 1",
+          "prompt": "White to move. Find the fork.",
+          "solution": [
+            "b5c7"
+          ],
+          "expect": "winning",
+          "explanation": "Nxc7+ takes a pawn with check and attacks the rook on a8 at the same time. The king must move, and Nxa8 picks up the rook."
+        },
+        {
+          "fen": "r1bqk2r/ppp2ppp/2nb1n2/3p4/3PP3/2N5/PP3PPP/R1BQKBNR w KQkq - 0 1",
+          "prompt": "White to move. Win a piece.",
+          "solution": [
+            "e4e5",
+            "d6e5",
+            "d4e5"
+          ],
+          "expect": "winning",
+          "explanation": "The pawn push e5 forks the bishop on d6 and the knight on f6. Black cannot save both. The best try is Bxe5 dxe5 Nxe5, which leaves White a piece for two pawns."
+        },
+        {
+          "fen": "r1b1r1k1/p2nb1pp/1p3q2/2p1p3/8/2NQ1N2/PP3PPP/R1B2RK1 w - - 0 1",
+          "prompt": "White to move. The black king and the rook on a8 share a weakness.",
+          "solution": [
+            "d3d5",
+            "f6f7",
+            "d5a8"
+          ],
+          "expect": "winning",
+          "explanation": "Qd5+ checks along the d5-g8 diagonal and attacks a8 along the d5-a8 diagonal. Black has to answer the check, and Qxa8 wins a whole rook."
+        },
+        {
+          "fen": "3rk2r/pp3ppp/2p2n2/4Nb2/5B2/8/PPP2PPP/R2R2K1 w - - 0 1",
+          "prompt": "White to move. Bring the king onto a fork square first.",
+          "solution": [
+            "d1d8",
+            "e8d8",
+            "e5f7",
+            "d8e7",
+            "f7h8"
+          ],
+          "expect": "winning",
+          "explanation": "Rxd8+ forces Kxd8, and now the king on d8 and the rook on h8 are both a knight's jump from f7. Nxf7+ forks them and wins the rook: trade rooks first, then fork."
+        }
+      ]
+    },
+    {
+      "title": "Pins",
+      "text": "A pin attacks a piece that cannot move without exposing something more valuable behind it. If the piece behind is the king, the pin is absolute: the pinned piece may not legally move off the line. If the piece behind is a queen or rook, the pin is relative: moving is legal but costly. Only bishops, rooks and queens can pin.\n\nA pinned piece is a poor defender. It cannot capture off the line, so anything it seems to protect is often unprotected. And a pinned piece cannot run away, so you can attack it again, especially with a pawn, and win it.\n\nHow to spot it: (1) Look along every line from the enemy king and queen: what stands between them and your long-range pieces? (2) For each enemy piece, ask what it defends and whether it could actually capture there without exposing its king. (3) If a piece is pinned, pile up on it. If it is only relatively pinned, check whether breaking the pin gives the opponent something bigger.",
+      "exercises": [
+        {
+          "fen": "rnb1kb1r/ppp2ppp/5n2/4q3/2B5/2N5/PPPP1PPP/R1BQ1RK1 w kq - 0 1",
+          "prompt": "White to move. The black queen and king are on the same file.",
+          "solution": [
+            "f1e1"
+          ],
+          "expect": "winning",
+          "explanation": "Re1 pins the queen to the king on the e-file. The queen cannot leave the e-file, and moving along it (...Qe7, or ...Qxe1+ Qxe1+) still costs it. Black loses the queen for a rook at best."
+        },
+        {
+          "fen": "r2q1rk1/pp3pp1/2pb2np/8/2B5/3Q1N2/PPP2PPP/R4RK1 w - - 0 1",
+          "prompt": "White to move. The knight on g6 looks defended by the f7 pawn.",
+          "solution": [
+            "d3g6"
+          ],
+          "expect": "winning",
+          "explanation": "The f7 pawn is pinned to the king by the bishop on c4, so it cannot recapture on g6. Qxg6 simply wins a knight, and Black still has to watch f7."
+        },
+        {
+          "fen": "r2q1rk1/pp2bpp1/2n1pn1p/8/3P4/2NB4/PPPQ1P1P/2KR2R1 w - - 0 1",
+          "prompt": "White to move. The g7 pawn looks like a defender. Is it?",
+          "solution": [
+            "d2h6",
+            "g7g6",
+            "d3g6"
+          ],
+          "expect": "winning",
+          "explanation": "The g7 pawn is pinned to the king by the rook on g1, so it cannot take on h6. Qxh6 threatens Qxg7 mate; after ...g6 the bishop crashes in on g6 and the attack mates soon."
+        },
+        {
+          "fen": "3rkb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R w k - 3 13",
+          "prompt": "White to move. The knight on d7 is pinned. Pile on it. (Morphy, Paris 1858)",
+          "solution": [
+            "d1d7"
+          ],
+          "expect": "winning",
+          "explanation": "Rxd7 gives up the exchange to keep the pins working. After Rxd7, Rd1 attacks the rook on d7, still pinned by the bishop on b5, and Black cannot defend it enough. After Nxd7 instead, the bishop on g5 suddenly hits the queen on e7. Morphy finished a few moves later with a queen sacrifice."
+        }
+      ]
+    },
+    {
+      "title": "Skewers",
+      "text": "A skewer is a pin turned around. A long-range piece attacks a valuable piece, it moves out of the way, and the piece behind it on the same line is lost. The front piece is usually the king (so the move is check and must be answered) or the queen.\n\nSkewers are most common in endgames, where kings walk into the open and rooks sit loose on the edge of the board. They also appear in the middlegame whenever a king and an undefended rook or queen end up on the same diagonal.\n\nHow to spot it: (1) Find the enemy king and queen and draw the lines through them. (2) Is a loose piece standing further along one of those lines? (3) Can one of your bishops, rooks or queen reach that line safely, with check if possible? (4) In rook endgames, look for checks that drive the king off a line, and for moves that set up a skewer if the opponent grabs material.",
+      "exercises": [
+        {
+          "fen": "6q1/8/8/3k4/8/8/K7/1Q6 w - - 0 1",
+          "prompt": "White to move. Win the black queen.",
+          "solution": [
+            "b1b3",
+            "d5e5",
+            "b3g8"
+          ],
+          "expect": "winning",
+          "explanation": "Qb3+ checks along the b3-g8 diagonal. The king has to step off it, and the queen behind it on g8 is captured."
+        },
+        {
+          "fen": "8/5pp1/8/r2k4/8/6P1/5PK1/7R w - - 0 1",
+          "prompt": "White to move. The king and rook share a rank.",
+          "solution": [
+            "h1h5",
+            "d5d6",
+            "h5a5"
+          ],
+          "expect": "winning",
+          "explanation": "Rh5+ checks along the fifth rank. Once the king moves, the rook on a5 behind it is undefended and falls."
+        },
+        {
+          "fen": "3r2r1/p6p/1p2kp2/8/8/1P4P1/P3BPKP/2R5 w - - 0 1",
+          "prompt": "White to move. Look along the diagonals through the black king.",
+          "solution": [
+            "e2c4",
+            "e6d7",
+            "c4g8"
+          ],
+          "expect": "winning",
+          "explanation": "Bc4+ hits the king on e6 and, behind it, the rook on g8. The king steps aside and the bishop takes the rook. After ...Rxg8 White has won back the exchange and is a pawn up in the rook ending."
+        },
+        {
+          "fen": "R7/P4k2/8/8/8/6K1/r7/8 w - - 0 1",
+          "prompt": "White to move. Set a skewer trap.",
+          "solution": [
+            "a8h8"
+          ],
+          "expect": "winning",
+          "explanation": "Rh8 clears the way for a8=Q. If Black takes the pawn with Rxa7, Rh7+ skewers king and rook along the seventh rank. Black's best is to start checking, which only delays the queen. A standard trick in rook endings with a pawn on the seventh."
+        }
+      ]
+    },
+    {
+      "title": "Discovered attacks and double check",
+      "text": "A discovered attack happens when one piece moves out of the way and uncovers an attack by a piece behind it. The moving piece is free to make its own threat, so you get two threats with one move. If the uncovered piece gives check, it is a discovered check, and the moving piece can go almost anywhere, even capture something defended.\n\nDouble check is the extreme case: both the moving piece and the uncovered piece give check. No block or capture can stop two checks at once, so the king must move. If it has no square, it is mate, even when the checking pieces are hanging.\n\nHow to spot it: (1) Look for your own pieces lined up behind each other, aimed at the enemy king or queen. (2) Ask where the front piece could go to create a second threat: a check, a capture, a fork. (3) If the king can be checked twice at once, look at its flight squares; blocked-in kings get mated.",
+      "exercises": [
+        {
+          "fen": "r1bq1rk1/pp2bppp/2n1pn2/8/8/2NBBN2/PPQ2PPP/R2R2K1 w - - 0 1",
+          "prompt": "White to move. The rook on d1 is looking at something.",
+          "solution": [
+            "d3h7",
+            "f6h7",
+            "d1d8"
+          ],
+          "expect": "winning",
+          "explanation": "Bxh7+ takes a pawn with check and uncovers the rook on d1 against the black queen. Black has to deal with the check first, and Rxd8 takes the queen: White ends up with queen and pawn for rook and bishop."
+        },
+        {
+          "fen": "r2qkb1r/pppb1ppp/2n5/8/4N3/8/PPP2PPP/R1BQR1K1 w kq - 0 1",
+          "prompt": "White to move. Mate in one.",
+          "solution": [
+            "e4d6"
+          ],
+          "accept": {
+            "0": [
+              "e4f6"
+            ]
+          },
+          "expect": "mate",
+          "explanation": "The knight leaves the e-file with check, and the rook on e1 checks too. Against a double check the king must move, and every square around it is taken. Nf6 mates the same way."
+        },
+        {
+          "fen": "r1bqkb1r/ppp2ppp/2n2n2/4N3/8/2N5/PPPP1PPP/R1BQR1K1 w kq - 0 1",
+          "prompt": "White to move. Use the open e-file.",
+          "solution": [
+            "e5c6"
+          ],
+          "expect": "winning",
+          "explanation": "Nxc6+ takes a knight and uncovers check from the rook on e1. The knight on c6 now also attacks the queen on d8; Black must answer the check, and the queen falls next move."
+        },
+        {
+          "fen": "r3r1k1/ppp2Npp/q7/8/2Q5/B7/PPP3PP/7K w - - 0 1",
+          "prompt": "White to move. Mate in three.",
+          "solution": [
+            "f7h6",
+            "g8h8",
+            "c4g8",
+            "e8g8",
+            "h6f7"
+          ],
+          "expect": "mate",
+          "explanation": "Nh6+ is double check from the knight and the queen, and the bishop on a3 covers f8, so the king must go to h8. Qg8+ forces Rxg8, and Nf7 is the smothered mate: the king is buried by its own pieces."
+        }
+      ]
+    },
+    {
+      "title": "Removing the defender, deflection and decoy",
+      "text": "Many positions contain a target that is defended exactly once. Then the defender itself becomes the target. You can capture it, chase it away, lure it to another square (deflection), or drag an enemy piece, often the king, onto a square where it walks into a tactic (decoy).\n\nThe common thread is a sacrifice or exchange that changes who guards what. Before you sacrifice, count: after the defender is gone, does the original threat really work? If so, the sacrifice is often the strongest move on the board.\n\nHow to spot it: (1) Find your best threat (a mate, a fork, a capture) and ask what single piece stops it. (2) Can you capture that piece, attack it with tempo, or offer it something it must take? (3) Is one enemy piece guarding two things at once? Then it is overloaded, and making it do one job abandons the other.",
+      "exercises": [
+        {
+          "fen": "r1q2rk1/pp3ppp/2n1b3/1B1N4/8/8/PPP2PPP/R2Q1RK1 w - - 0 1",
+          "prompt": "White to move. What stops Ne7+?",
+          "solution": [
+            "b5c6"
+          ],
+          "expect": "winning",
+          "explanation": "The knight on c6 is the only guard of e7. Bxc6 removes it: if ...bxc6, Ne7+ forks king and queen, and if Black does not recapture he is simply a piece down."
+        },
+        {
+          "fen": "r1bq1rk1/pp2bppp/2n1pn2/3p2B1/3P4/2PB3Q/PP1N1PPP/R3K1NR w KQ - 0 1",
+          "prompt": "White to move. Queen and bishop both aim at h7. Who defends it?",
+          "solution": [
+            "g5f6",
+            "h7h6",
+            "f6e7"
+          ],
+          "expect": "winning",
+          "explanation": "Only the knight on f6 guards h7. Bxf6 removes it, and any recapture allows Qxh7 mate. Black has to leave the bishop on f6 alone and give up the knight; Bxe7 then trades it off and White stays a piece up."
+        },
+        {
+          "fen": "3r2k1/pbq2ppp/1p6/8/8/1P6/PB2QPPP/4R1K1 w - - 0 1",
+          "prompt": "White to move. Mate in two.",
+          "solution": [
+            "e2e8",
+            "d8e8",
+            "e1e8"
+          ],
+          "expect": "mate",
+          "explanation": "The rook on d8 is the only guard of the back rank. Qe8+ forces it to capture, and Rxe8 is mate because the king is boxed in by its own pawns."
+        },
+        {
+          "fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16",
+          "prompt": "White to move. Mate in two. (Morphy, Paris 1858)",
+          "solution": [
+            "b3b8",
+            "d7b8",
+            "d1d8"
+          ],
+          "expect": "mate",
+          "explanation": "The knight on d7 is the only thing blocking the d-file. Qb8+ lures it away with check, and Rd8 is mate, protected by the bishop on g5."
+        }
+      ]
+    },
+    {
+      "title": "Combining motifs",
+      "text": "Real combinations are chains of the simple motifs. A decoy drags the king onto a line, a double check drives it forward, a fork or back-rank mate finishes. The skill is to see the final picture first, then work backwards to the forcing moves that create it.\n\nIn every position, check the forcing moves in order: checks, captures, then threats. Forcing moves limit the opponent's replies, which is what makes calculating several moves ahead possible in a rapid game.\n\nHow to spot it: (1) Name the motif you would love to play if one piece were elsewhere. (2) Look for a check or capture that moves that piece. (3) Calculate to the end of the forcing sequence and count material or check for mate before you play the first move. To make these patterns automatic, re-solve the whole course in repeated, faster cycles.",
+      "exercises": [
+        {
+          "fen": "3r2k1/pp3p1p/q5p1/3N4/8/8/PB1Q1PPP/4R1K1 w - - 0 1",
+          "prompt": "White to move. Mate in two.",
+          "solution": [
+            "d5e7",
+            "g8f8",
+            "d2d8"
+          ],
+          "expect": "mate",
+          "explanation": "Ne7+ checks the king and also uncovers the queen against the rook on d8. After Kf8, Qxd8+ is mate: the knight covers g8, the bishop on b2 covers g7, and the rook on e1 protects the knight."
+        },
+        {
+          "fen": "rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9",
+          "prompt": "White to move. Mate in three. (Reti vs Tartakower, Vienna 1910)",
+          "solution": [
+            "d3d8",
+            "e8d8",
+            "d2g5",
+            "d8e8",
+            "d1d8"
+          ],
+          "expect": "mate",
+          "explanation": "Qd8+ decoys the king onto the d-file. Bg5 is then a double check from the bishop and the rook on d1, so the king must move, and the rook mates on d8 (after Kc7 instead, Bd8 mates)."
+        },
+        {
+          "fen": "r4rk1/1b2bppp/ppq1p3/2ppB2n/5P2/1P1BP3/P1PPQ1PP/R4RK1 w - - 0 15",
+          "prompt": "White to move. Open the king with two bishop sacrifices. (Lasker vs Bauer, Amsterdam 1889)",
+          "solution": [
+            "d3h7",
+            "g8h7",
+            "e2h5",
+            "h7g8",
+            "e5g7"
+          ],
+          "expect": "winning",
+          "explanation": "Bxh7+ wins a pawn and strips the king, Qxh5+ regains the piece with check, then Bxg7 removes its last pawn shield. Lasker followed with Qg4+ and Rf3 to bring the rook to the h-file and win the queen."
+        },
+        {
+          "fen": "rn3rk1/pbppq1pp/1p2pb2/4N2Q/3PN3/3B4/PPP2PPP/R3K2R w KQ - 6 11",
+          "prompt": "White to move. Start a king hunt. (Ed. Lasker vs Thomas, London 1912)",
+          "solution": [
+            "h5h7",
+            "g8h7",
+            "e4f6",
+            "h7h6",
+            "e5g4",
+            "h6g5"
+          ],
+          "expect": "winning",
+          "explanation": "Qxh7+ decoys the king, Nxf6+ is a double check, and Neg4+ keeps checking. The king is dragged up the board, and Lasker mated on move 18 (seven moves after the queen sacrifice)."
+        }
+      ]
+    }
+  ]
+}

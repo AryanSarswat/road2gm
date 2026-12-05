@@ -1,0 +1,15 @@
+{
+  "name": "road2gm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test",
+    "verify-courses": "for f in src/courses/*.json; do node scripts/verify-course.js $f || exit 1; done"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "chessground": "^9.2.1"
+  }
+}

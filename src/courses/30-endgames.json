@@ -1,0 +1,248 @@
+{
+  "id": "endgames",
+  "title": "Endgame essentials up to 2000",
+  "summary": "The small set of theoretical endings a club player needs on the way from 1450 to 2000: basic mates, the square of the pawn, opposition and key squares, Lucena, Philidor and the rook behind the passed pawn. Short lessons, then exercises checked by Stockfish.",
+  "sources": [
+    {
+      "title": "Silman's Complete Endgame Course (publisher page, Silman-James Press)",
+      "url": "https://www.silmanjamespress.com/shop/chess/silmans-complete-endgame-course/",
+      "note": "Structure only: the idea of sorting endgame material by rating class, starting with the basic mates."
+    },
+    {
+      "title": "100 Endgames You Must Know (Chess.com news article)",
+      "url": "https://www.chess.com/news/view/100-endgames-you-must-know",
+      "note": "Selection idea: pick endings that occur often, are easy to learn and carry ideas into harder positions."
+    },
+    {
+      "title": "Lichess Practice",
+      "url": "https://lichess.org/practice",
+      "note": "Topic list idea: pawn endings split into key squares and opposition, rook endings into Lucena and Philidor."
+    },
+    {
+      "title": "Working on Endgames Below 2000 Elo (Chess.com blog)",
+      "url": "https://www.chess.com/blog/Armand_Spenser/working-on-endgames-below-2000-elo",
+      "note": "Ordering idea: basic mates and king activity first, then opposition and king-and-pawn technique for the 1200-2000 band."
+    }
+  ],
+  "lessons": [
+    {
+      "title": "Basic mates: queen and rook against a bare king",
+      "text": "With a queen or a rook against a lone king you must mate, and you must do it without wasting moves: in a real game the clock and the 50-move rule are running. Both mates use the same plan: shrink the box the enemy king lives in, bring your own king close, and only give check when it actually takes squares away.\n\nWith the queen, place it a knight's jump from the enemy king so it cuts off a rectangle, and keep shrinking that rectangle until the king is on the edge. Then walk your king up and mate. The one danger is stalemate: once the king is boxed into a corner, check that it still has a legal move before every quiet queen move.\n\nWith the rook, cut the king off along a rank or file, then bring your king up so the two kings face each other with one square between them. A rook check in that moment pushes the enemy king back one line. If the kings are not facing each other, make a waiting rook move along the line it already controls. Repeat until the king reaches the edge and the check is mate.",
+      "exercises": [
+        {
+          "type": "playout",
+          "goal": "mate",
+          "maxMoves": 15,
+          "fen": "8/8/8/4k3/8/8/8/K2Q4 w - - 0 1",
+          "prompt": "White to move. Mate with king and queen in at most 15 moves.",
+          "explanation": "Use the queen to cut off a shrinking box, push the king to the edge, then bring your king next to it and mate. Never leave the king with zero legal moves when it is not in check."
+        },
+        {
+          "type": "playout",
+          "goal": "mate",
+          "maxMoves": 32,
+          "fen": "8/8/4k3/8/8/8/8/R3K3 w - - 0 1",
+          "prompt": "White to move. Mate with king and rook in at most 25 moves.",
+          "explanation": "Cut the king off with the rook, bring your king up to face it, and check only when the kings stand in opposition. Spend a waiting rook move when they do not."
+        },
+        {
+          "type": "playout",
+          "goal": "mate",
+          "maxMoves": 32,
+          "fen": "8/8/8/3k4/8/8/8/4K2R w - - 0 1",
+          "prompt": "White to move. The enemy king sits in the centre. Mate with king and rook in at most 25 moves.",
+          "explanation": "Same method from a harder start: the first rook move should already cut the board in two, then the kings do the work and the rook pushes one line at a time."
+        }
+      ]
+    },
+    {
+      "title": "The square of the pawn",
+      "text": "Before you count anything in a pawn race, draw the square. Take the pawn's path to the promotion square and make a square of that length on the board. If the defending king can step inside the square on its move, it catches the pawn. If it cannot, the pawn queens without help.\n\nThe trick that wins and saves half points: the square shrinks every time the pawn moves, so it is the side to move that decides. A king one move away from the square is in time only if it is its turn.\n\nKings can also do two jobs at once. Moving diagonally costs the same as moving straight, so a king can head toward a runaway pawn and toward its own pawn at the same time. When you are behind in a race, look for the diagonal that threatens two things.",
+      "exercises": [
+        {
+          "fen": "7k/8/8/5K2/1p6/8/8/8 w - - 0 1",
+          "prompt": "White to move. Stop the black pawn.",
+          "solution": [
+            "f5e4"
+          ],
+          "expect": "draw",
+          "explanation": "The square of the b4 pawn runs b4-b1-e1-e4. Ke4 steps onto its corner, so the king catches the pawn; every other move is one tempo short."
+        },
+        {
+          "fen": "8/8/8/5k2/P7/8/8/7K w - - 0 1",
+          "prompt": "White to move. Win the race.",
+          "solution": [
+            "a4a5"
+          ],
+          "expect": "winning",
+          "explanation": "After a5 the square is a5-a8-d8-d5 and the black king on f5 cannot step into it. A king move instead lets Black into the square of the a4 pawn."
+        },
+        {
+          "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+          "prompt": "White to move and draw. Black's h-pawn is four moves from queening and White's king looks hopelessly far away. Find the drawing walk.",
+          "solution": [
+            "h8g7",
+            "h5h4",
+            "g7f6"
+          ],
+          "expect": "draw",
+          "explanation": "This is a draw, not a win: White saves the game with Réti's 1921 study. The king walks the diagonal h8-g7-f6-e5, which brings it closer to the h-pawn and to its own c-pawn at the same time. If Black just pushes: 1.Kg7 h4 2.Kf6 h3 3.Ke7 h2 4.c7 Kb7 5.Kd7, and both pawns queen, a dead draw. If Black stops the c-pawn first: 2...Kb6 3.Ke5! and now the king is inside the h-pawn's square, so 3...h3 4.Kd6 h2 5.c7 Kb7 6.Kd7 also queens both, or 3...Kxc6 4.Kf4 catches the pawn. Black can stop one plan, not both. Kh7 or Kg8 would lose: the pawn simply runs."
+        }
+      ]
+    },
+    {
+      "title": "Opposition and key squares",
+      "text": "In king and pawn against king, the result is decided by the attacking king, not the pawn. Every pawn has key squares: if the attacking king reaches one of them, the pawn queens no matter who is to move. For a pawn that has not crossed the middle of the board, the key squares are the three squares two ranks in front of it. Once it crosses the middle, the squares one and two ranks in front are key. Rook pawns are the exception: if the defending king reaches the corner in front of the pawn, it is usually a draw.\n\nThe tool for reaching or guarding key squares is the opposition: the kings stand on the same file with one square between them and the side not to move has the opposition. The king that has the opposition shoulders the other one aside; the king that has to move must give way.\n\nAs the attacker, aim your king at the key squares and take the opposition when the kings meet. As the defender, stay in front of the pawn and take the opposition back each time. When you must retreat, step straight back so you can face the king again.",
+      "exercises": [
+        {
+          "fen": "8/8/8/3k4/8/8/2KP4/8 w - - 0 1",
+          "prompt": "White to move and win.",
+          "solution": [
+            "c2d3"
+          ],
+          "expect": "winning",
+          "explanation": "Kd3 takes the opposition. Black must give way and the white king reaches a key square (c4, d4 or e4). Any other move lets Black take the opposition and draw."
+        },
+        {
+          "fen": "8/8/2k5/8/3KP3/8/8/8 w - - 0 1",
+          "prompt": "White to move and win.",
+          "solution": [
+            "d4e5"
+          ],
+          "expect": "winning",
+          "explanation": "Put the king in front of the pawn. On e5 it stands next to the key squares d6, e6 and f6, and the pawn still has a spare tempo. Pushing the pawn first lets the black king block it."
+        },
+        {
+          "fen": "8/4k3/8/3KP3/8/8/8/8 b - - 0 1",
+          "prompt": "Black to move. Hold the draw.",
+          "solution": [
+            "e7d7"
+          ],
+          "expect": "draw",
+          "explanation": "Kd7 takes the opposition and keeps the white king off d6. Any other move hands White a key square."
+        },
+        {
+          "fen": "8/8/4k3/8/8/3K4/2P5/8 b - - 0 1",
+          "prompt": "Black to move. Hold the draw.",
+          "solution": [
+            "e6d5"
+          ],
+          "expect": "draw",
+          "explanation": "Kd5 takes the opposition in front of the pawn, so White can never reach b4, c4 or d4. Wait a move and the white king gets there."
+        },
+        {
+          "type": "playout",
+          "goal": "draw",
+          "maxMoves": 20,
+          "fen": "5k2/8/3K4/8/5P2/8/8/8 b - - 0 1",
+          "prompt": "Black to move. Hold the draw against Stockfish.",
+          "explanation": "Kf7 stays in front of the pawn's path. Keep facing the white king and step straight back when you must; never let it reach e6, f6 or g6."
+        }
+      ]
+    },
+    {
+      "title": "Lucena: building a bridge",
+      "text": "The Lucena position is the winning goal of most rook-and-pawn against rook endings: your pawn is on the seventh, your king stands on the queening square, and the enemy king is cut off on the side. The problem is that your king cannot step out without running into endless checks from the side.\n\nThe solution is to build a bridge. Bring your rook to the fourth rank, then walk the king out. When the checks come, the king steps down toward the rook, and at the right moment the rook drops in between the king and the checking rook. The checks are over and the pawn promotes.\n\nTwo things to remember: first keep the enemy king cut off, and use the king walk so it lands next to the file where your rook can block. If the defending rook stands on the wrong side, sometimes the king simply escapes to the other side of the pawn.",
+      "exercises": [
+        {
+          "fen": "8/1P2k3/2K5/8/3R4/8/2r5/8 w - - 0 1",
+          "prompt": "White to move, and you are in check. The bridge is built; finish the walk.",
+          "solution": [
+            "c6b5"
+          ],
+          "expect": "winning",
+          "explanation": "Kb5 heads for the square next to the rook's rank. The next check on the b-file is met by Rb4, the bridge, and the pawn queens."
+        },
+        {
+          "fen": "8/1P2k3/8/1K6/3R4/8/1r6/8 w - - 0 1",
+          "prompt": "White to move. End the checks.",
+          "solution": [
+            "d4b4"
+          ],
+          "expect": "winning",
+          "explanation": "Rb4 blocks the check and protects the pawn's file at the same time. King moves only invite more checks."
+        },
+        {
+          "fen": "6r1/3P1k2/3K4/8/8/8/R7/8 w - - 0 1",
+          "prompt": "White to move. The black king is close to the pawn. Push it away first.",
+          "solution": [
+            "a2f2"
+          ],
+          "expect": "winning",
+          "explanation": "Rf2+ checks the king off the f-file and cuts it away from the pawn. Only then can the white king step aside and the pawn promote."
+        }
+      ]
+    },
+    {
+      "title": "Philidor: the third-rank defence",
+      "text": "The Philidor position is the defender's answer to rook and pawn against rook. When your king stands in front of the pawn, put your rook on your third rank (the sixth for Black) and keep it there. The enemy king cannot come forward to that rank without walking into checks from the side.\n\nThe only way for the attacker to make progress is to push the pawn to your third rank. At that moment the pawn no longer shelters its king. Swing your rook to the far end of the board and start checking from behind. The king has nowhere to hide and the game is a draw.\n\nThe common mistake is passive defence: sitting with the rook on the back rank and letting the enemy king reach the sixth rank. Do the rook work first, and move your king only when you have nothing better to do.",
+      "exercises": [
+        {
+          "fen": "4k3/R7/1r2P3/5K2/8/8/8/8 b - - 0 1",
+          "prompt": "Black to move. The pawn just reached e6. Hold the draw.",
+          "solution": [
+            "b6b1"
+          ],
+          "accept": {
+            "0": [
+              "b6b2",
+              "b6b3",
+              "b6b4"
+            ]
+          },
+          "expect": "draw",
+          "explanation": "Now the pawn no longer shields the white king, so the rook goes far back and checks from behind. The king cannot escape the checks without dropping the pawn."
+        },
+        {
+          "type": "playout",
+          "goal": "draw",
+          "maxMoves": 25,
+          "fen": "4k3/R7/1r6/4PK2/8/8/8/8 b - - 0 1",
+          "prompt": "Black to move. You have the Philidor setup. Hold the draw.",
+          "explanation": "Keep the rook on the sixth rank until the pawn arrives there, then send it to the first rank and check from behind."
+        },
+        {
+          "type": "playout",
+          "goal": "draw",
+          "maxMoves": 25,
+          "fen": "3k4/7R/r7/2KP4/8/8/8/8 b - - 0 1",
+          "prompt": "Black to move. Same defence, other file. Hold the draw.",
+          "explanation": "The rook guards the sixth rank against the white king. When d6 comes, switch to checks from behind."
+        }
+      ]
+    },
+    {
+      "title": "Rooks behind passed pawns",
+      "text": "Tarrasch's rule: rooks belong behind passed pawns, your own and the opponent's. Behind your own pawn the rook gains scope every time the pawn advances, and the enemy rook in front of it is tied down. Beside or in front of the pawn your rook becomes a guard that gets less useful with every push.\n\nThe same holds in defence. A rook behind the enemy passer attacks it from behind and holds it back, while a rook in front of it is passive and gets pushed around. When you must stop a passed pawn, try to stop it from behind first.\n\nIn practice: when a passed pawn appears, ask which rook can get behind it first. That race is often worth more than a pawn.",
+      "exercises": [
+        {
+          "fen": "8/5pkp/6p1/P1r5/8/6P1/5PKP/7R w - - 0 1",
+          "prompt": "White to move. The a-pawn is attacked. Defend it the right way.",
+          "solution": [
+            "h1a1"
+          ],
+          "expect": "winning",
+          "explanation": "Ra1 protects the pawn from behind and keeps protecting it as it advances. The black rook must stay in front and White's king can join later."
+        },
+        {
+          "fen": "8/5pkp/P5p1/7r/8/6P1/5PKP/2R5 w - - 0 1",
+          "prompt": "White to move. Where does the rook belong?",
+          "solution": [
+            "c1a1"
+          ],
+          "expect": "winning",
+          "explanation": "Ra1 puts the rook behind the pawn and prepares a7. Going to the seventh rank first looks active, but after ...Ra5 the black rook gets behind the pawn and White's win becomes much harder."
+        },
+        {
+          "fen": "4r3/5pkp/6p1/8/1R6/p5P1/5PKP/8 w - - 0 1",
+          "prompt": "White to move. Stop the black a-pawn.",
+          "solution": [
+            "b4a4"
+          ],
+          "expect": "draw",
+          "explanation": "Ra4 gets behind the pawn: it attacks a3 and will follow it all the way down. Blocking in front would leave the rook passive while the black rook comes to support the pawn."
+        }
+      ]
+    }
+  ]
+}

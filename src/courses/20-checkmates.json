@@ -1,0 +1,332 @@
+{
+  "id": "checkmates",
+  "title": "Checkmate patterns and attacking the king",
+  "summary": "The standard mating nets every club player should spot in a second: back rank, smothered, Anastasia, Arabian, Boden, bishop pair, the Greek gift and queen-plus-minor-piece mates. Built for players around 1400-1800 who miss mates in their own games.",
+  "sources": [
+    {
+      "title": "Lichess Practice: Checkmate Patterns",
+      "url": "https://lichess.org/practice/checkmates/checkmate-patterns-iv/96Lij7wH/Qv7dQ2Nd",
+      "note": "Idea of grouping named patterns into short drill sets; no positions taken."
+    },
+    {
+      "title": "The Complete Checkmate Patterns List (ChessMood blog on Lichess)",
+      "url": "https://lichess.org/@/Avetik_ChessMood/blog/the-complete-checkmate-patterns-list-with-examples/g3A73qZq",
+      "note": "Checked which named patterns (Anastasia, Arabian, Boden, smothered) are standard; no text or diagrams taken."
+    },
+    {
+      "title": "The Art of the Checkmate, Renaud and Kahn (Goodreads entry)",
+      "url": "https://www.goodreads.com/book/show/332126",
+      "note": "Structure only: one chapter per mating pattern, explanation first, then exercises."
+    },
+    {
+      "title": "Greek gift sacrifice (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Greek_gift_sacrifice",
+      "note": "The usual preconditions for Bxh7+: bishop on the b1-h7 diagonal, knight able to reach g5, queen able to reach h5."
+    },
+    {
+      "title": "Lichess Practice: The Greek Gift",
+      "url": "https://lichess.org/practice/-/greek-gift/s5pLU7Of",
+      "note": "Idea of drilling the sacrifice from both colours; no positions taken."
+    }
+  ],
+  "lessons": [
+    {
+      "title": "Back-rank mate",
+      "text": "A king that castled and never moved a pawn in front of it has no escape square. If the opponent controls the rest of the back rank, one rook or queen check on that rank is mate.\n\nThe pattern is on when three things hold: the king sits behind its own pawns with no luft (no h3/h6 or g3/g6), the back rank has only one or two defenders, and you have a heavy piece that can reach the rank. Count attackers against defenders on the entry square. If you have one more, sacrifice the first piece to remove or deflect the defender and mate with the second.\n\nChecklist: Does the enemy king have luft? Who guards the back rank? Can I hit it twice? And for your own king: making luft with a quiet h3 at the right moment saves many games.",
+      "exercises": [
+        {
+          "fen": "6k1/5ppp/8/8/8/8/Pq3PPP/3R2K1 w - - 0 1",
+          "prompt": "White to move. Mate in 1.",
+          "solution": [
+            "d1d8"
+          ],
+          "expect": "mate",
+          "explanation": "Black has a queen against a rook, but the king is boxed in by its own pawns and nothing guards d8 or the squares between d8 and the king."
+        },
+        {
+          "fen": "3r2k1/5ppp/1q6/8/8/8/4RPPP/4R1K1 w - - 0 1",
+          "prompt": "White to move. Mate in 2.",
+          "solution": [
+            "e2e8",
+            "d8e8",
+            "e1e8"
+          ],
+          "expect": "mate",
+          "explanation": "Two rooks against one defender on the back rank: the first rook is given up to drag the defender onto e8, the second mates on the same square."
+        },
+        {
+          "fen": "4r1k1/3q1ppp/8/8/8/8/4QPPP/4R1K1 w - - 0 1",
+          "prompt": "White to move. Mate in 2.",
+          "solution": [
+            "e2e8",
+            "d7e8",
+            "e1e8"
+          ],
+          "expect": "mate",
+          "explanation": "The queen is the front piece of the battery, so it goes first: after Qxe8+ Qxe8 the rook behind recaptures with mate. Count the pieces hitting e8, not their value."
+        },
+        {
+          "fen": "1r4k1/5ppp/8/8/8/8/Qq3PPP/1R4K1 b - - 0 1",
+          "prompt": "Black to move. Mate in 2.",
+          "solution": [
+            "b2b1",
+            "a2b1",
+            "b8b1"
+          ],
+          "expect": "mate",
+          "explanation": "White's rook on b1 has one defender, the queen. Black takes it with the queen, the white queen recaptures, and the rook on b8 lands on b1 with mate because White never made luft."
+        }
+      ]
+    },
+    {
+      "title": "Smothered mate",
+      "text": "A smothered mate is a knight check against a king whose every flight square is blocked by its own pieces. It usually happens in the corner: king on h8, rook on g8, pawns on g7 and h7, and a knight landing on f7.\n\nThe famous version (often called Philidor's legacy) is a sequence: a discovered double check drives the king into the corner, the queen is sacrificed on g8 so the rook has to take it, and the knight mates on f7. Look for it when the enemy king is in the corner, your queen controls g8 along the a2-g8 diagonal, and your knight can reach f7 or h6.\n\nIt works for both colours: a white king on h1 behind g2/h2 with a rook on g1 is just as vulnerable to ...Nf2.",
+      "exercises": [
+        {
+          "fen": "6rk/6pp/8/q3N3/8/8/5PPP/6K1 w - - 0 1",
+          "prompt": "White to move. Mate in 1.",
+          "solution": [
+            "e5f7"
+          ],
+          "expect": "mate",
+          "explanation": "The king on h8 is walled in by the rook on g8 and the pawns on g7 and h7. A knight check cannot be blocked, so Nf7 is mate."
+        },
+        {
+          "fen": "6k1/1Q3ppp/8/8/4n3/8/6PP/6RK b - - 0 1",
+          "prompt": "Black to move. Mate in 1.",
+          "solution": [
+            "e4f2"
+          ],
+          "expect": "mate",
+          "explanation": "The same picture from the other side: White's king is smothered by its own rook and pawns, and nothing can take the knight on f2."
+        },
+        {
+          "fen": "5r1k/6pp/7N/3Q4/8/8/1q3PPP/6K1 w - - 0 1",
+          "prompt": "White to move. Mate in 2.",
+          "solution": [
+            "d5g8",
+            "f8g8",
+            "h6f7"
+          ],
+          "expect": "mate",
+          "explanation": "The king cannot take on g8 because the knight guards it, so the rook must. Now g8 is blocked and Nf7 is smothered mate."
+        },
+        {
+          "fen": "5rk1/5Npp/8/q7/2Q5/8/5PPP/6K1 w - - 0 1",
+          "prompt": "White to move. Mate in 3.",
+          "solution": [
+            "f7h6",
+            "g8h8",
+            "c4g8",
+            "f8g8",
+            "h6f7"
+          ],
+          "expect": "mate",
+          "explanation": "Nh6+ is a double check, so Black cannot block with ...Qd5 and must go to the corner. Then the queen sacrifice on g8 and the knight returns to f7: the full Philidor pattern."
+        }
+      ]
+    },
+    {
+      "title": "Anastasia and Arabian mates",
+      "text": "Both patterns are rook-and-knight teamwork against a king near the corner.\n\nAnastasia's mate: a knight on e7 (or e2) covers g8 and g6, the enemy king sits on h7 or h8 next to its own g7 pawn, and a rook or queen checks along the h-file. The knight takes the escape squares, the pawn takes g7 away from its own king. Often the h-file is opened by a queen sacrifice on h7.\n\nArabian mate: a knight on f6 guards h7 and g8, and a rook checks on h7 or the back rank against a king on h8. It is one of the oldest known mates. Look for it when the enemy g-pawn has gone or moved and your knight can land on f6 with tempo.\n\nIn both cases the knight does the quiet work and the rook gives the check. Find the knight square first, then ask which file or rank the rook can use.",
+      "exercises": [
+        {
+          "fen": "6r1/4N1pk/8/3R4/8/8/q4PPP/6K1 w - - 0 1",
+          "prompt": "White to move. Mate in 1.",
+          "solution": [
+            "d5h5"
+          ],
+          "expect": "mate",
+          "explanation": "The knight on e7 covers g6 and g8, the pawn on g7 blocks its own king, so a rook check on the h-file is mate."
+        },
+        {
+          "fen": "5r1k/4N1pp/8/7Q/8/3R4/1q3PPP/6K1 w - - 0 1",
+          "prompt": "White to move. Mate in 2.",
+          "solution": [
+            "h5h7",
+            "h8h7",
+            "d3h3"
+          ],
+          "expect": "mate",
+          "explanation": "Qxh7+ opens the h-file and pulls the king to h7. With the knight on e7 covering g6 and g8, Rh3 is Anastasia's mate."
+        },
+        {
+          "fen": "r6k/4R3/5N2/6p1/8/8/5PPP/6K1 w - - 0 1",
+          "prompt": "White to move. Mate in 1.",
+          "solution": [
+            "e7h7"
+          ],
+          "expect": "mate",
+          "explanation": "The knight on f6 guards h7 and g8; the rook on h7 covers g7. That is the Arabian mate."
+        },
+        {
+          "fen": "5bk1/3R3p/8/q7/4N3/8/5PPP/6K1 w - - 0 1",
+          "prompt": "White to move. Mate in 2.",
+          "solution": [
+            "e4f6",
+            "g8h8",
+            "d7h7"
+          ],
+          "expect": "mate",
+          "explanation": "Nf6+ forces the king to h8 because the rook on d7 controls g7 and the bishop blocks f8. Then Rxh7 is the Arabian mate, protected by the knight."
+        }
+      ]
+    },
+    {
+      "title": "Boden's mate and the bishop pair",
+      "text": "Two bishops on crossing diagonals can mate a king on their own. In Boden's mate the king has castled queenside: one bishop on a6 checks along a6-c8 while the other, usually from f4 or elsewhere on the h2-b8 diagonal, covers b8 and c7. The defender's own pieces on d7 and d8 finish the cage.\n\nThe typical trigger is a queen sacrifice on c6 (or c3 for Black) that forces ...bxc6 and opens the a6-c8 diagonal. Watch for it whenever a king on c8 or c1 has pieces on the d-file next to it and the b-pawn is the only shield.\n\nThe same idea works on the kingside: a bishop on the long diagonal covers g7 and h8 while the other bishop checks along a2-g8 once the f- and g-pawns have gone. If both your bishops point at the enemy king and its pawns have moved, look for a quiet bishop move that gives check.",
+      "exercises": [
+        {
+          "fen": "2kr3r/p2nqppp/2p5/8/5B2/8/4BPPP/6K1 w - - 0 1",
+          "prompt": "White to move. Mate in 1.",
+          "solution": [
+            "e2a6"
+          ],
+          "expect": "mate",
+          "explanation": "Ba6 checks along the open diagonal, Bf4 covers b8 and c7, and the knight and rook on d7 and d8 block the rest. Boden's mate."
+        },
+        {
+          "fen": "2kr3r/pp1nqppp/2n5/8/5B2/5Q2/4BPPP/6K1 w - - 0 1",
+          "prompt": "White to move. Mate in 2.",
+          "solution": [
+            "f3c6",
+            "b7c6",
+            "e2a6"
+          ],
+          "expect": "mate",
+          "explanation": "The queen sacrifice removes the knight and forces ...bxc6, which opens the a6-c8 diagonal for Ba6 mate."
+        },
+        {
+          "fen": "6k1/4bppp/5q2/5b2/8/2N5/PP1NQPPP/2KR3R b - - 0 1",
+          "prompt": "Black to move. Mate in 2.",
+          "solution": [
+            "f6c3",
+            "b2c3",
+            "e7a3"
+          ],
+          "expect": "mate",
+          "explanation": "The mirror image for Black: ...Qxc3+ forces bxc3, and ...Ba3 mates because the bishop on f5 covers b1 and c2."
+        },
+        {
+          "fen": "1q3bk1/7p/8/8/8/8/1B2BPPP/6K1 w - - 0 1",
+          "prompt": "White to move. Mate in 1.",
+          "solution": [
+            "e2c4"
+          ],
+          "expect": "mate",
+          "explanation": "With the f- and g-pawns gone, Bb2 controls g7 and h8 and Bc4 checks along the a2-g8 diagonal, also covering f7. Nothing can block."
+        }
+      ]
+    },
+    {
+      "title": "The Greek gift sacrifice",
+      "text": "The Greek gift is the bishop sacrifice Bxh7+ (or ...Bxh2+ for Black) against a castled king. After ...Kxh7, the knight jumps to g5 with check and the queen comes to h5 or h4, threatening mate on h7.\n\nCheck the conditions before you sacrifice: your bishop is on the b1-h7 diagonal; your knight can reach g5 safely (no enemy bishop or queen covering g5, or a pawn on h4 to support it); your queen can reach the h-file in one move; Black has no knight on f6 to defend h7 (a pawn on e5 often chased it away); and Black has no quick way to bring a defender or to run with the king via f8.\n\nThe king has three answers to Ng5+: going back to g8 runs into Qh5, going to g6 meets a queen check on g4 or h5 or a pawn push to h5, and going to h6 walks into discovered checks. Even when the defender gives up the queen to stop mate, you usually win back far more than the bishop.",
+      "exercises": [
+        {
+          "fen": "r1bq1rk1/pp1n1ppp/2n1p3/3pP3/1b1P4/2NB1N2/PP3PPP/R1BQ1RK1 w - - 0 1",
+          "prompt": "White to move. Play the Greek gift and the first attacking moves.",
+          "solution": [
+            "d3h7",
+            "g8h7",
+            "f3g5"
+          ],
+          "expect": "winning",
+          "explanation": "All the conditions are there: bishop on d3, knight to g5, queen ready for h5 or d3, and the e5 pawn kept the black knight off f6. After ...Kg8 the queen joins with a mate threat on h7."
+        },
+        {
+          "fen": "rnbq1rk1/pp1n1ppp/4p3/2ppP3/1b1P4/2NB1N2/PPP2PPP/R1BQ1RK1 w - - 0 1",
+          "prompt": "White to move. Find the attack.",
+          "solution": [
+            "d3h7",
+            "g8h7",
+            "f3g5",
+            "h7g8",
+            "d1h5"
+          ],
+          "accept": {
+            "4": [
+              "d1d3"
+            ]
+          },
+          "expect": "winning",
+          "explanation": "Black's dark-squared bishop is on b4, so nothing covers g5. Bxh7+, Ng5+ and Qh5 leave Black only ...Qxg5 to avoid mate."
+        },
+        {
+          "fen": "r1bq1rk1/ppp2ppp/2nb1n2/1B1p4/2PPp3/4P3/PP1N1PPP/RNBQ1RK1 b - - 0 1",
+          "prompt": "Black to move. Find the attack.",
+          "solution": [
+            "d6h2",
+            "g1h2",
+            "f6g4",
+            "h2g1",
+            "d8h4"
+          ],
+          "accept": {
+            "4": [
+              "d8d6"
+            ]
+          },
+          "expect": "winning",
+          "explanation": "The same sacrifice for Black: ...Bxh2+, ...Ng4+ and ...Qh4. White's kingside has no knight on f3 to defend h2, so the queen and knight crash through."
+        },
+        {
+          "fen": "rnbq1rk1/pp1nbppp/4p3/2ppP3/3P3P/2PB1N2/PP3PP1/RNBQK2R w KQ - 0 1",
+          "prompt": "White to move. Find the attack.",
+          "solution": [
+            "d3h7",
+            "g8h8",
+            "f3g5"
+          ],
+          "expect": "winning",
+          "explanation": "Here Black's bishop on e7 does cover g5, but the pawn on h4 supports the knight: if ...Bxg5 then hxg5 opens the h-file for the rook. Declining with ...Kh8 is no better: White keeps the extra pawn, plays Ng5 and brings the queen to h5 with a crushing attack."
+        }
+      ]
+    },
+    {
+      "title": "Queen and minor piece near the king",
+      "text": "Most real mates are not named patterns: they are a queen landing next to the king, protected by a knight or bishop. The queen covers the squares around the king and the minor piece stops the king from taking her.\n\nThe key squares are g7 and h7 (g2 and h2 for White). A knight on f5 or h5, or a bishop on the long diagonal, supports Qg7. A bishop on the b1-h7 diagonal, or a knight on g5 or f6, supports Qh7. When one of these minor pieces arrives, check at once whether the queen can reach the protected square.\n\nDefensively, a knight on f6 (f3) and the pawn on h7 (h2) are the most important guards. When an opponent trades off or chases away your f6 knight, count the attackers on h7 before you do anything else.",
+      "exercises": [
+        {
+          "fen": "5r1k/5p1p/8/q4N2/8/6Q1/5PPP/6K1 w - - 0 1",
+          "prompt": "White to move. Mate in 1.",
+          "solution": [
+            "g3g7"
+          ],
+          "expect": "mate",
+          "explanation": "The knight on f5 protects g7, so the king cannot take the queen. Qg7 is mate."
+        },
+        {
+          "fen": "5rk1/5pp1/1q6/7Q/8/3B4/5PPP/6K1 w - - 0 1",
+          "prompt": "White to move. Mate in 1.",
+          "solution": [
+            "h5h7"
+          ],
+          "expect": "mate",
+          "explanation": "The bishop on d3 protects h7. The king cannot capture and has no square, because f8 is blocked by its own rook and h8 is covered by the queen."
+        },
+        {
+          "fen": "5rk1/5p1p/6pQ/8/4N3/q7/5PPP/6K1 w - - 0 1",
+          "prompt": "White to move. Mate in 2.",
+          "solution": [
+            "e4f6",
+            "g8h8",
+            "h6h7"
+          ],
+          "expect": "mate",
+          "explanation": "Nf6+ forces the king into the corner, since g7 is covered by the queen. The knight now protects h7, so Qxh7 is mate."
+        },
+        {
+          "fen": "3qr1k1/pp2bpp1/8/7Q/8/3B4/5PPP/6K1 w - - 0 1",
+          "prompt": "White to move. Mate in 2.",
+          "solution": [
+            "h5h7",
+            "g8f8",
+            "h7h8"
+          ],
+          "expect": "mate",
+          "explanation": "Qh7+ (protected by the bishop) drives the king to f8, where its own rook and bishop on e8 and e7 take away the escape squares. Qh8 is mate."
+        }
+      ]
+    }
+  ]
+}
