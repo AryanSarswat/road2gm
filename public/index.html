@@ -32,7 +32,9 @@
           <button id="play-on" type="button">Continue against engine</button>
           <label class="toggle"><input type="checkbox" id="show-quality"> Colour my options when I pick up a piece</label>
           <label class="toggle"><input type="checkbox" id="show-lines"> Show engine lines</label>
+          <label class="toggle"><input type="checkbox" id="show-checklist"> Pre-move checklist</label>
         </div>
+        <ol id="checklist" class="checklist" aria-label="Before you move" hidden></ol>
         <ol id="lines" class="lines" aria-label="Stockfish's top lines" hidden></ol>
       </div>
     </section>
@@ -100,6 +102,8 @@
         <button class="primary" id="review" disabled>Nothing due</button>
         <button class="secondary" id="show-plan" type="button">Today's plan</button>
         <p id="themes" class="themes"></p>
+        <p id="habit-stats" class="themes"></p>
+        <p class="hint">Habits from <a href="https://www.banterly.net/2023/03/12/how-to-improve-at-chess-even-more/" target="_blank" rel="noopener">10 other ways to improve at chess</a>, named from the engine's moves: snap captures, poisoned captures, a passive king in the endgame, and missed double threats or forcing moves.</p>
         <p class="hint">Missed positions come back soon. Ones you solve return after 1, 3, 7, 16 and 35 days.</p>
         <ol id="mistakes" class="mistakes"></ol>
       </section>

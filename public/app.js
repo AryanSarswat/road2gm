@@ -3,6 +3,7 @@ import { Chess } from 'chess.js';
 import { OPENINGS, nameOpening } from '/src/openings.js';
 import { judgeMove, formatScore, winPercent } from '/src/judge.js';
 import { schedule, dueCards, themeSummary, INTERVAL_DAYS } from '/src/review.js';
+import { habitsOf, habitSummary, checklist } from '/src/habits.js';
 
 const $ = id => document.getElementById(id);
 
@@ -139,8 +140,17 @@ async function showLines() {
   }));
 }
 
+// Board-only reminders (no engine) in positions where one of the thinking habits is at stake.
+function showChecklist() {
+  const items = $('show-checklist').checked && chess.turn() === color && !chess.isGameOver() && !viewing
+    ? checklist(chess.fen(), chess.history({ verbose: true }).at(-1)) : [];
+  $('checklist').hidden = !items.length;
+  $('checklist').replaceChildren(...items.map(text => Object.assign(document.createElement('li'), { textContent: text })));
+}
+
 function afterPositionChange() {
   showLines();
+  showChecklist();
   $('opening-name').textContent = nameOpening(chess.history()) || '';
   const over = gameOverText();
   updateTools();
@@ -351,6 +361,7 @@ function coachSay(text) {
 // Shows the position before the mistake, without the answer, and asks for the player's own take first.
 function askWhy(m) {
   viewing = m.fen;
+  $('checklist').hidden = true;
   ground.set({ highlight: { custom: new Map() } });
   updateTools();
   ground.setAutoShapes(m.playedUci ? [{ orig: m.playedUci.slice(0, 2), dest: m.playedUci.slice(2, 4), brush: 'red' }] : []);
@@ -428,6 +439,8 @@ async function loadMistakes() {
   $('due-count').textContent = due.length || '';
   const themes = themeSummary(cards);
   $('themes').textContent = themes ? `What keeps coming up: ${themes}` : '';
+  const habits = habitSummary(cards);
+  $('habit-stats').textContent = habits.length ? `Habits you broke: ${habits.map(([h, n]) => `${h} ×${n}`).join(', ')}.` : '';
   $('mistakes').replaceChildren(...cards.toReversed().map(m => {
     const li = document.createElement('li');
     const b = document.createElement('button');
@@ -437,7 +450,7 @@ async function loadMistakes() {
     b.innerHTML = '<span class="what"></span><span class="where"></span><span class="when"></span>';
     b.querySelector('.what').textContent = what;
     b.querySelector('.what').classList.add(m.verdict ?? 'book');
-    b.querySelector('.where').textContent = [m.opening ?? m.courseTitle, m.theme].filter(Boolean).join(', ');
+    b.querySelector('.where').textContent = [m.opening ?? m.courseTitle, m.theme, ...habitsOf(m)].filter(Boolean).join(', ');
     b.querySelector('.when').textContent = isDue ? 'due' : new Date(m.due).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     b.onclick = () => startDrill(m);
     li.append(b);
@@ -750,6 +763,8 @@ $('show-quality').onchange = () => {
   quality = $('show-quality').checked && helpAllowed() ? loadQuality(chess.fen(), color) : null;
 };
 $('review').onclick = () => startDrill(dueCards(cards)[0]);
+$('show-checklist').checked = localStorage.getItem('showChecklist') !== '0';
+$('show-checklist').onchange = () => { localStorage.setItem('showChecklist', $('show-checklist').checked ? '1' : '0'); showChecklist(); };
 $('show-lines').checked = localStorage.getItem('showLines') === '1';
 $('show-lines').onchange = () => {
   if (rated && $('show-lines').checked) rated.assisted = true; localStorage.setItem('showLines', $('show-lines').checked ? '1' : '0'); showLines(); };

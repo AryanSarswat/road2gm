@@ -180,3 +180,5 @@ cg-board square.q-bad { background-color: rgb(214 60 50 / 0.55); box-shadow: ins
 #log-entries > li { padding: 6px 0; border-top: 1px solid var(--rule); }
 #log-entries .log-head { font-weight: 600; }
 #log-entries ol { margin: 2px 0 0; padding-left: 18px; color: var(--muted); }
+.checklist { margin: 10px 0 0; padding: 8px 12px 8px 30px; background: #fff8e6; border: 1px solid #e8d29a; border-radius: 4px; font-size: 14px; }
+.checklist li { margin: 2px 0; }
