@@ -40,6 +40,15 @@ const logSearch = entry => {
   if (engineLog.length > 100) engineLog.shift();
 };
 const opponent = new Engine('Opponent', logSearch);
+// A depth-limited search can run for a minute in a sharp position, holding up every analysis queued behind it.
+const ANALYSIS_CAP_MS = 4000;
+const analysisGo = depth => `go depth ${depth} movetime ${ANALYSIS_CAP_MS}`;
+// Display-only searches (engine lines, move colours) are skipped if a newer one of the same kind is already waiting.
+const newest = {};
+const latest = (kind, fen) => {
+  const token = (newest[kind] = Symbol(fen));
+  return () => newest[kind] !== token;
+};
 const analyst = new Engine('Analyst', logSearch); // full strength, used only to judge moves
 
 // URL prefix -> folder served as static files.
@@ -145,19 +154,24 @@ const routes = {
   },
   'POST /api/analyze': async ({ fen }) => {
     const { analysisDepth, Threads, Hash } = await engineSettings();
-    return analyst.search(checkFen(fen), `go depth ${analysisDepth}`, { MultiPV: 1, Threads, Hash });
+    return analyst.search(checkFen(fen), analysisGo(analysisDepth), { MultiPV: 1, Threads, Hash });
   },
   // Stockfish's top lines, for the engine-lines panel.
   'POST /api/lines': async ({ fen }) => {
     const { analysisDepth, lines, Threads, Hash } = await engineSettings();
-    return (await analyst.search(checkFen(fen), `go depth ${analysisDepth}`, { MultiPV: lines, Threads, Hash })).lines;
+    const result = await analyst.search(checkFen(fen), analysisGo(analysisDepth), { MultiPV: lines, Threads, Hash }, latest('lines', fen));
+    return result?.lines ?? [];
   },
   // Every legal move with its score, for colouring the squares a selected piece can go to. Kept shallow so it stays quick.
   'POST /api/move-quality': async ({ fen }) => {
     const { Threads, Hash } = await engineSettings();
-    return (await analyst.search(checkFen(fen), 'go depth 10', { MultiPV: 256, Threads, Hash })).lines;
+    const result = await analyst.search(checkFen(fen), 'go depth 10', { MultiPV: 256, Threads, Hash }, latest('quality', fen));
+    return result?.lines ?? [];
   },
-  'POST /api/engine-log': ({ after = 0 }) => engineLog.filter(e => e.id > after),
+  'POST /api/engine-log': ({ after = 0 }) => ({
+    entries: engineLog.filter(e => e.id > after),
+    running: [opponent, analyst].filter(e => e.running).map(e => ({ engine: e.name, ...e.running, seconds: (Date.now() - e.running.since) / 1000 })),
+  }),
   'GET /api/engine': async () => ({ settings: await engineSettings(), limits: ENGINE_SETTINGS }),
   'POST /api/engine': update => updateJson(PROFILE, {}, profile => (profile.engine = mergeEngineSettings(profile.engine, update))),
   'GET /api/claude': () => (claudeCheck ??= testConnection()),
@@ -227,7 +241,7 @@ async function streamExplain(mistake, res) {
   try {
     const fen = checkFen(mistake.fen);
     const { analysisDepth, Threads, Hash } = await engineSettings();
-    const { lines } = await analyst.search(fen, `go depth ${analysisDepth}`, { MultiPV: 3, Threads, Hash });
+    const { lines } = await analyst.search(fen, analysisGo(analysisDepth), { MultiPV: 3, Threads, Hash });
     const { rating, low, high } = estimate(await readJson(GAMES, []));
     const request = explainRequest(mistake, {
       lines: lines.map(l => ({ eval: formatScore(l.score), san: pvToSan(fen, l.pv) })),

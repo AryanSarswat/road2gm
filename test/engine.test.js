@@ -27,3 +27,22 @@ test('a mated side to move scores as lost, not as mate 0', async () => {
 test('a FEN with a newline is refused, so it cannot inject UCI commands', async () => {
   await assert.rejects(engine.search('8/8/8/8/8/8/8/8 w - - 0 1\nquit', 'go depth 1'));
 });
+
+test('a search that went stale while queued is skipped, and the one running is visible for the log', async () => {
+  const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  const first = engine.search(START, 'go depth 12');
+  await new Promise(r => setImmediate(r)); // the queue starts it on the next tick
+  assert.equal(engine.running?.go, 'go depth 12');
+  let stale = false;
+  const skipped = engine.search(START, 'go depth 30', {}, () => stale); // would take minutes if it ran
+  stale = true; // a newer request arrived while it waited
+  await first;
+  assert.equal(await skipped, null);
+  assert.equal(engine.running, null);
+});
+
+test('movetime caps a depth search, so one sharp position cannot hold up the queue', async () => {
+  const t = Date.now();
+  await engine.search('r1b1kbnr/pppp1p1p/2n5/4N3/3PP1pq/2N3P1/PPP5/R1BQKB1R b KQkq - 0 8', 'go depth 40 movetime 300');
+  assert.ok(Date.now() - t < 2000);
+});

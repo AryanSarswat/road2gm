@@ -29,10 +29,11 @@ Env overrides: `PORT`, `STOCKFISH_PATH`, `CLAUDE_PATH`, `CLAUDE_MODEL` (default 
 - **Move colours** (toggle): pick up a piece and its squares turn green (fine), amber (dubious) or red (losing).
 - **Hint**: first press circles the piece, second press shows the move.
 - **Take back** undoes your last move and the reply.
+- **Resign** ends the game as a loss (after a confirm); it counts for the rating like any other loss.
 - **Show engine lines**: Stockfish's top lines with evaluations, updated after every move. Off by default because it gives away exercise answers.
 - **Continue against engine**: turns any position on the board (game, exercise, opening, review) into a normal game, playing the side to move.
 - **Drawing**: right-click drag for an arrow, right-click a square to circle it (Shift/Alt/Ctrl change the colour), left-click clears.
-- **Engine log** (bottom right): every search by both engines with depth, positions searched, speed, time, hash use and the lines explored.
+- **Engine log** (bottom right): the search running right now, and every finished search by both engines with depth, positions searched, speed, time, hash use and the lines explored.
 - **Pre-move checklist** (toggle, on by default): in positions where a thinking habit is at stake (a capture is available, they just captured, you're in check, it's an endgame), short reminders appear under the board. Built from the board alone, without the engine, so it doesn't count as help.
 - **Line previews**: hover over a move in the scoresheet, an engine line, or a line in Claude's explanation, and a small board plays it through.
 - **Engine settings** (Play tab): opponent thinking time, analysis depth, number of engine lines, CPU threads, hash memory.

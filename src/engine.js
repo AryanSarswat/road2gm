@@ -12,6 +12,7 @@ export class Engine {
     readline.createInterface({ input: this.proc.stdout }).on('line', line => this.onLine?.(line));
     this.queue = Promise.resolve();
     this.current = {}; // options already sent, so Hash isn't reallocated (and cleared) on every search
+    this.running = null; // { fen, go, since } while a search is on, for the engine log
     this.send('uci');
   }
 
@@ -19,9 +20,11 @@ export class Engine {
 
   // Returns { bestmove, pv, score, lines, stats } where scores are from White's view: { cp } or { mate }.
   // lines holds the first move and score of every MultiPV line (just one unless MultiPV is set).
-  search(fen, go, options = {}) {
+  // isStale, if given, is checked when the search's turn comes; a stale search is skipped and resolves to null.
+  search(fen, go, options = {}, isStale) {
     if (/[\r\n]/.test(fen)) return Promise.reject(new Error('Invalid FEN'));
-    const run = () => new Promise(resolve => {
+    const run = () => isStale?.() ? null : new Promise(resolve => {
+      this.running = { fen, go, since: Date.now() };
       const whiteToMove = fen.split(' ')[1] === 'w';
       let pv = [], score = { cp: 0 };
       const lines = {};
@@ -42,6 +45,7 @@ export class Engine {
           if (index === 1) { score = s; if (linePv.length) pv = linePv; }
         } else if (line.startsWith('bestmove')) {
           this.onLine = null;
+          this.running = null;
           const result = { bestmove: line.split(' ')[1], pv, score, lines: Object.values(lines), stats };
           this.onSearch?.({ engine: this.name, fen, go, multipv: Object.keys(lines).length, ...stats, lines: result.lines.slice(0, 5) });
           resolve(result);

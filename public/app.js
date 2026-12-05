@@ -26,6 +26,7 @@ let color = 'w';
 let opening = null;    // opening being learned ({ name, idea, moves })
 let book = null;       // its SAN moves
 let game = 0;          // bumped on every new game so late async results are dropped
+let resigned = false;
 let beforeEval = null; // analysis (promise) of the position the player is about to move in
 let drill = null;      // saved mistake being reviewed
 let cards = [];        // all saved mistakes
@@ -115,7 +116,7 @@ async function loadQuality(fen, side) {
   }));
 }
 
-const helpAllowed = () => !drill && !exercise && chess.turn() === color && !viewing && !chess.isGameOver();
+const helpAllowed = () => !drill && !exercise && chess.turn() === color && !viewing && !chess.isGameOver() && !resigned;
 
 function sync() {
   viewing = false;
@@ -130,7 +131,7 @@ function sync() {
     turnColor: colorName(chess.turn()),
     lastMove: last && [last.from, last.to],
     check: chess.inCheck(),
-    movable: { color: chess.turn() === color ? colorName(color) : undefined, dests },
+    movable: { color: chess.turn() === color && !resigned ? colorName(color) : undefined, dests },
   });
   renderSheet();
 }
@@ -179,7 +180,7 @@ async function showLines() {
 
 // Board-only reminders (no engine) in positions where one of the thinking habits is at stake.
 function showChecklist() {
-  const items = $('show-checklist').checked && chess.turn() === color && !chess.isGameOver() && !viewing
+  const items = $('show-checklist').checked && chess.turn() === color && !chess.isGameOver() && !viewing && !resigned
     ? checklist(chess.fen(), chess.history({ verbose: true }).at(-1)) : [];
   $('checklist').hidden = !items.length;
   $('checklist').replaceChildren(...items.map(text => Object.assign(document.createElement('li'), { textContent: text })));
@@ -231,9 +232,9 @@ async function engineTurn() {
 
 // Returns a note about the new level, and saves it, when an adaptive game ends.
 function adapt() {
-  if ($('level').value !== ADAPTIVE || drill || adaptedGame === game || !chess.isCheckmate()) return '';
+  if ($('level').value !== ADAPTIVE || drill || adaptedGame === game || !(chess.isCheckmate() || resigned)) return '';
   adaptedGame = game;
-  const won = chess.turn() !== color;
+  const won = !resigned && chess.turn() !== color;
   adaptiveLevel = Math.max(0, Math.min($('level').options.length - 2, adaptiveLevel + (won ? 1 : -1)));
   api('/api/profile', { adaptiveLevel }).catch(() => {});
   labelAdaptive();
@@ -248,8 +249,20 @@ function updateTools() {
   const yourTurn = helpAllowed();
   $('hint').disabled = !yourTurn;
   $('hint').textContent = hintStep === 1 ? 'Show the move' : 'Hint';
-  $('takeback').disabled = viewing || !!exercise || chess.history().length < (chess.turn() === color ? 2 : 1);
+  $('takeback').disabled = viewing || !!exercise || resigned || chess.history().length < (chess.turn() === color ? 2 : 1);
+  $('resign').disabled = viewing || !!exercise || !!drill || resigned || chess.isGameOver();
   $('play-on').disabled = !viewing && chess.isGameOver();
+}
+
+function resign() {
+  if (!confirm('Resign this game? It counts as a loss.')) return;
+  game++; // drops the opponent's reply and any analysis still on its way
+  resigned = true;
+  sync();
+  showChecklist();
+  recordGame();
+  setStatus(`You resigned.${adapt()}`, { label: 'New game', onClick: () => startGame() });
+  updateTools();
 }
 
 // Turns whatever is on the board (game, lesson, exercise, review) into a normal game, playing the side to move.
@@ -492,6 +505,7 @@ function startDrill(card) {
 
 function newGame({ fen, side, line } = {}) {
   game++;
+  resigned = false;
   exercise = null;
   coachActions([]);
   chess = new Chess(fen);
@@ -780,13 +794,17 @@ renderCourse();
 $('hint').onclick = giveHint;
 $('takeback').onclick = takeBack;
 $('play-on').onclick = playOn;
+$('resign').onclick = resign;
 
 // Engine log: polls the server's record of searches while the panel is open.
 let lastLogId = 0;
 const fmt = n => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n ?? '?'));
+let polling = false;
 async function pollEngineLog() {
-  if (!$('engine-log').open) return;
-  const entries = await api('/api/engine-log', { after: lastLogId }).catch(() => []);
+  if (!$('engine-log').open || polling) return; // one poll at a time, so slow replies never pile up requests
+  polling = true;
+  const { entries = [], running = [] } = await api('/api/engine-log', { after: lastLogId }).catch(() => ({})).finally(() => (polling = false));
+  $('log-running').textContent = running.map(r => `${r.engine} searching: ${r.go} (${r.seconds.toFixed(1)} s so far)`).join('\n');
   for (const e of entries) {
     lastLogId = e.id;
     const li = document.createElement('li');
@@ -808,7 +826,7 @@ $('engine-log').ontoggle = pollEngineLog;
 // Rating estimate from finished games against the Elo levels.
 function recordGame() {
   if (!rated) return;
-  const result = chess.isCheckmate() ? (chess.turn() !== color ? 1 : 0) : 0.5;
+  const result = resigned ? 0 : chess.isCheckmate() ? (chess.turn() !== color ? 1 : 0) : 0.5;
   api('/api/games', { ...rated, result, color }).then(loadRating, () => {});
   rated = null;
 }

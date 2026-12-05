@@ -30,6 +30,7 @@
           <button id="hint" type="button">Hint</button>
           <button id="takeback" type="button">Take back</button>
           <button id="play-on" type="button">Continue against engine</button>
+          <button id="resign" type="button">Resign</button>
           <label class="toggle"><input type="checkbox" id="show-quality"> Colour my options when I pick up a piece</label>
           <label class="toggle"><input type="checkbox" id="show-lines"> Show engine lines</label>
           <label class="toggle"><input type="checkbox" id="show-checklist"> Pre-move checklist</label>
@@ -128,6 +129,7 @@
 
   <details id="engine-log" class="engine-log">
     <summary>Engine log</summary>
+    <div id="log-running" class="log-running"></div>
     <ol id="log-entries" aria-live="off"></ol>
   </details>
 
