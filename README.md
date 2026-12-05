@@ -9,6 +9,7 @@ brew install stockfish   # once
 npm install              # once
 npm start                # then open http://localhost:3000
 npm test                 # unit tests (needs Stockfish on PATH)
+npm run lint             # ESLint
 npm run verify-courses   # slow: re-checks every course exercise with Stockfish at depth 22
 ```
 
@@ -32,6 +33,7 @@ Env overrides: `PORT`, `STOCKFISH_PATH`, `CLAUDE_PATH`, `CLAUDE_MODEL` (default 
 - **Continue against engine**: turns any position on the board (game, exercise, opening, review) into a normal game, playing the side to move.
 - **Drawing**: right-click drag for an arrow, right-click a square to circle it (Shift/Alt/Ctrl change the colour), left-click clears.
 - **Engine log** (bottom right): every search by both engines with depth, positions searched, speed, time, hash use and the lines explored.
+- **Pre-move checklist** (toggle, on by default): in positions where a thinking habit is at stake (a capture is available, they just captured, you're in check, it's an endgame), short reminders appear under the board. Built from the board alone, without the engine, so it doesn't count as help.
 - **Engine settings** (Play tab): opponent thinking time, analysis depth, number of engine lines, CPU threads, hash memory.
 
 Mistakes are judged by the drop in win chance (lichess's curve and 5/10/15-point thresholds), so a big eval drop in an already won position is not a blunder. Clicking a marked move asks for your own guess first, then Claude explains using Stockfish's best line and refutation.
@@ -51,6 +53,14 @@ Everything stays on this Mac in `data/` (git-ignored; back it up to keep your hi
 2. Weaknesses are weighted (blunder 3, mistake 2, inaccuracy 1) and tracked as mistakes per 100 of your moves, this fortnight against the last.
 3. The plan sends you to due reviews, then to the course lessons that train your top weaknesses.
 4. For the top two weaknesses, Claude searches the web for what worked for players with the same problem. Every finding must carry a sentence copied from its source; the app downloads the page and drops findings whose quote isn't there. Runs in the background at startup, redone every two weeks.
+
+## Thinking habits
+
+Game mistakes are also tagged with the habits they broke, from [10 other ways to improve at chess](https://www.banterly.net/2023/03/12/how-to-improve-at-chess-even-more/), using the engine's moves: snap capture (took when a quiet move was better), poisoned capture (the capture was punished at once), passive king in the endgame, missed double threat, missed forcing move. The Review tab counts them. The article's other five habits (knight recaptures, trapping pieces, unnatural moves, damaging your structure, dropping old ideas) can't be detected reliably from the moves, so they appear only in the checklist.
+
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) installs Stockfish, lints and runs the tests on every push and pull request. Pushing a tag like `v1.0.0` also creates a GitHub release; there is nothing to deploy, since the app runs on your own Mac. The slow course check (`npm run verify-courses`) is not run in CI.
 
 ## Rating estimate
 

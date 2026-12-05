@@ -7,7 +7,7 @@ Notes for coding agents working on road2gm. Read README.md first for what the ap
 - `server.js`: plain `node:http` server on 127.0.0.1. JSON API routes (`routes` object, keyed `"METHOD /path"`) plus static files. No framework, no bundler.
 - `src/engine.js`: one Stockfish process over UCI. Searches are queued; options are only re-sent when they change (re-sending `Hash` clears it). Scores are always from White's view.
 - `src/judge.js`: win% curve and mistake thresholds (lichess). `src/review.js`: Leitner spaced repetition.
-- `src/plan.js`: mistake classifier (from engine lines) and the daily plan. `src/rating.js`: rating estimate and accuracy. `src/settings.js`: validation for profile and engine settings.
+- `src/plan.js`: mistake classifier (from engine lines) and the daily plan. `src/habits.js`: habit tags and the board-only pre-move checklist (shared with the browser). `src/rating.js`: rating estimate and accuracy. `src/settings.js`: validation for profile and engine settings.
 - `src/coach.js`: calls the Claude Code CLI (`claude -p`, tools off except WebSearch/WebFetch for research). `src/openings.js`: opening book.
 - `src/courses/*.json`: course content, format in `src/courses/SCHEMA.md`. `scripts/verify-course.js` checks them with Stockfish.
 - `public/`: `index.html`, `app.js` (all client logic, ES module), `style.css`. chessground and chess.js are served from `node_modules` via an import map.
@@ -18,6 +18,7 @@ Notes for coding agents working on road2gm. Read README.md first for what the ap
 ```bash
 npm start                # needs `brew install stockfish`
 npm test                 # node --test; engine tests spawn real Stockfish
+npm run lint             # ESLint (flat config in eslint.config.js); must be clean
 npm run verify-courses   # depth-22 Stockfish check of every exercise; run after editing a course
 ```
 
@@ -27,6 +28,9 @@ Two Stockfish processes: `opponent` (strength-limited by level) and `analyst` (f
 
 ## Conventions
 
+- Before committing: `npm run lint` and `npm test` must pass. CI runs both on push (`.github/workflows/ci.yml`, Stockfish from apt at `/usr/games/stockfish`).
+- Commit messages: `<type>: <description>` (feat, fix, refactor, docs, test, chore, perf, ci). The GitHub repo is private; never commit `data/` or `.env`.
+- Diagnoses shown to the user come from engine evidence (`classify`, `habitsOf`); Claude explains and researches, and research claims must carry a quote that is verified on the source page.
 - Minimal, surgical changes; match the existing plain-JS style. No new dependencies without a reason.
 - Every new piece of logic gets a test in `test/`. Pure logic lives in `src/` so it can be tested without the server.
 - Validate everything the browser sends (FEN via `checkFen`, profile/settings via `src/settings.js`). POST must be `application/json`; the Host check blocks DNS rebinding.

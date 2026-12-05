@@ -12,7 +12,6 @@ export const HABITS = {
   doubleThreat: 'Missed a double threat',
   forcing: 'Missed a forcing move',
 };
-const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 
 function play(fen, san) {
   const c = new Chess(fen);

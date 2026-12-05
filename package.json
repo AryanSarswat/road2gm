@@ -6,10 +6,16 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "test": "node --test",
-    "verify-courses": "for f in src/courses/*.json; do node scripts/verify-course.js $f || exit 1; done"
+    "verify-courses": "for f in src/courses/*.json; do node scripts/verify-course.js $f || exit 1; done",
+    "lint": "eslint ."
   },
   "dependencies": {
     "chess.js": "^1.4.0",
     "chessground": "^9.2.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
   }
 }
